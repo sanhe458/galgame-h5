@@ -1,0 +1,55 @@
+{
+  "name": "galgame-h5",
+  "version": "0.2.0",
+  "description": "面向手机与平板的 Galgame / 视觉小说 H5 方案：WebGAL 运行时 + 创游 Builda SDK 接入（云存档 / 生命周期 / 资源），另附零依赖轻量引擎",
+  "type": "module",
+  "license": "MIT",
+  "author": "三河 (sanhe458)",
+  "homepage": "https://github.com/sanhe458/galgame-h5#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sanhe458/galgame-h5.git"
+  },
+  "keywords": [
+    "galgame",
+    "visual-novel",
+    "avg",
+    "h5",
+    "mobile",
+    "builda",
+    "webgal",
+    "创游",
+    "视觉小说"
+  ],
+  "main": "mini/src/galgame.js",
+  "module": "mini/src/galgame.js",
+  "exports": {
+    ".": "./mini/src/galgame.js",
+    "./style": "./mini/src/styles/galgame.css",
+    "./parser": "./mini/src/core/parser.js"
+  },
+  "files": [
+    "mini/src",
+    "tools",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "dev": "node tools/serve.mjs 5173",
+    "dev:webgal": "node tools/serve.mjs 5174 webgal",
+    "build:script": "node tools/galc-mini.mjs mini/demos/demo/script/main.gal -o mini/demos/demo/script/main.json",
+    "build:check": "node tools/galc-mini.mjs mini/demos/demo/script/main.gal --check",
+    "assets:art": "python3 tools/make-demo-art.py",
+    "assets:audio": "python3 tools/make-demo-audio.py",
+    "assets:webgal": "bash tools/sync-webgal-assets.sh",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

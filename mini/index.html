@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#08090c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>琥珀之夏 · galgame-h5</title>
+    <link rel="stylesheet" href="src/styles/galgame.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #08090c;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      #app {
+        position: relative;
+        height: 100%;
+      }
+    </style>
+
+    <!--
+      dpr 上限：创游 App 启动游戏时会按机型追加 ?dpr=1/2/3，
+      必须在任何渲染之前改掉 devicePixelRatio，否则等页面起来就晚了。
+    -->
+    <script>
+      ;(function () {
+        try {
+          var m = (location.search || '').match(/[?&]dpr=(-?[0-9.]+)/)
+          if (!m) return
+          var cap = parseFloat(m[1])
+          if (!(cap > 0)) return
+          var real = window.devicePixelRatio || 1
+          if (real > cap) {
+            Object.defineProperty(window, 'devicePixelRatio', {
+              configurable: true,
+              get: function () {
+                return cap
+              },
+              set: function () {},
+            })
+          }
+        } catch (e) {}
+      })()
+    </script>
+
+    <!--
+      创游 SDK：生产环境由宿主注入（发布包里不含这个文件），
+      本地 `builda dev` 会回落到 .builda-agent/sdk/web/ 的 mock。
+      直接双击打开时找不到文件也没关系，框架会自动走本地降级实现。
+    -->
+    <script
+      src="builda-sdk.js"
+      onerror="console.info('[galgame] 未检测到创游 SDK，使用本地降级模式（localStorage 存档 / HTMLAudio）')"
+    ></script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script type="module">
+      import { createGame, showError } from './src/galgame.js'
+
+      const app = document.getElementById('app')
+
+      // 低端机（核数少 / 内存小）关掉毛玻璃和滤镜，帧率优先
+      const cores = navigator.hardwareConcurrency || 4
+      const mem = navigator.deviceMemory || 4
+      if (cores <= 4 && mem <= 4) document.documentElement.classList.add('gal-lite')
+
+      try {
+        const game = await createGame({
+          mount: app,
+          configUrl: 'demos/demo/game.json',
+          scriptUrl: 'demos/demo/script/main.json',
+          showTitle: true,
+        })
+        // 方便在控制台里调试：window.__game.state.vars 之类
+        window.__game = game
+        if (document.documentElement.classList.contains('gal-lite')) {
+          game.stage.root.classList.add('is-lite')
+        }
+      } catch (err) {
+        console.error(err)
+        showError(app, err)
+      }
+    </script>
+  </body>
+</html>

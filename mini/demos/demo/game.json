@@ -1,0 +1,52 @@
+{
+  "title": "琥珀之夏",
+  "version": "0.1.0",
+  "savePrefix": "gal",
+  "theme": "default",
+  "assets": {
+    "base": "demos/demo/assets/",
+    "imageExt": "svg",
+    "dirs": {
+      "bg": "res/img/bg/",
+      "char": "res/img/char/",
+      "ui": "res/img/ui/",
+      "cg": "res/img/cg/",
+      "audio": "audio/"
+    }
+  },
+  "initialVars": {
+    "trust": 0,
+    "player_name": "你",
+    "met_ren": 0
+  },
+  "characters": {
+    "yuki": {
+      "name": "雪乃",
+      "color": "#ffd0e2",
+      "sprites": {
+        "normal": "yuki-normal",
+        "smile": "yuki-smile",
+        "blush": "yuki-blush",
+        "sad": "yuki-sad"
+      }
+    },
+    "ren": {
+      "name": "莲",
+      "color": "#a9d6ff",
+      "sprites": {
+        "normal": "ren-normal",
+        "smile": "ren-smile",
+        "serious": "ren-serious"
+      }
+    }
+  },
+  "titleScreen": {
+    "kicker": "VISUAL NOVEL",
+    "title": "琥珀之夏",
+    "subtitle": "A SUMMER SEALED IN AMBER",
+    "background": "rooftop",
+    "footer": "galgame-h5 · 手机 / 平板 · 创游 Builda 适配",
+    "jp": "こはくのなつ",
+    "rule": "AMBER"
+  }
+}

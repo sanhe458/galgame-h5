@@ -1,0 +1,50 @@
+
+bgm:summer.mp3 -volume=60 -enter=1500;
+changeBg:school_gate.png -next;
+
+夏天的尾巴黏在皮肤上，蝉声像一层薄薄的网。;
+转学手续办完的那天，我在校门口站了很久。;
+
+changeFigure:yuki-normal.png -center -next;
+雪乃:啊，找到了。你就是今天转来的那位吧？;
+changeFigure:yuki-smile.png -center -next;
+雪乃:我叫雪乃，三年级。……名字，可以告诉我吗？;
+
+getUserInput:player_name -title=请输入你的名字 -buttonText=确定 -defaultValue=你;
+
+雪乃:{player_name}，嗯，很好听的名字。;
+雪乃:我们同班哦，我带你过去吧。;
+
+playEffect:step.mp3;
+changeFigure:none -center -next;
+
+changeBg:classroom.png -next;
+changeFigure:yuki-smile.png -center -next;
+教室里只有风扇在转，粉笔灰浮在斜射进来的光柱里。;
+雪乃:这里夏天很热，但是傍晚会起风。;
+雪乃:天台上能看到整个镇子。你要不要……放学后一起去看看？;
+
+choose:「好啊，一起去。」:roof_together|「我想先整理一下东西。」:stay_classroom|「你平时都一个人去？」:ask_alone;
+
+label:stay_classroom;
+setVar:trust=trust+1;
+changeFigure:yuki-normal.png -center -next;
+雪乃:也是呢，第一天总是很忙。;
+雪乃:那我先回去啦。……明天见。;
+changeFigure:none -center -next;
+太阳落下去的时候，教室只剩下我一个。;
+桌子抽屉里留着一张便签，上面写着「天台的钥匙在门卫室」。;
+changeScene:chapter2.txt;
+
+label:ask_alone;
+setVar:trust=trust+1;
+changeFigure:yuki-sad.png -center -next;
+雪乃:嗯。那里很安静，没有人会来打扰。;
+雪乃:一个人看夕阳，其实也挺好的。;
+我看着她垂下去的眼睛，忽然觉得那句话里藏着什么。;
+jumpLabel:roof_together;
+
+label:roof_together;
+setVar:trust=trust+2;
+changeFigure:none -center -next;
+changeScene:chapter2.txt;

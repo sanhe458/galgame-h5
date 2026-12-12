@@ -1,0 +1,136 @@
+# ============================================================
+#  琥珀之夏 —— galgame-h5 示例剧本
+#  演示：章节卡 / 背景转场 / 立绘表情 / 分支 / 变量 / 输入名字
+#        / 音效 / 震屏 / 闪白 / 内联停顿 / 已读快进
+#  语法见 docs/scripting.md
+# ============================================================
+
+@label start
+
+@chapter 序章 · 蝉鸣之前
+@bgm bgm/summer
+
+# ---------- 场景一：校门 ----------
+@bg school_gate fade 0.6
+
+夏天的尾巴黏在皮肤上，蝉声像一层薄薄的网。
+转学手续办完的那天，我在校门口站了很久。
+
+@char yuki normal center fade 0.4
+yuki: 啊，找到了。{w=260}你就是今天转来的那位吧？
+yuki: 我叫雪乃，{w=160}三年级。{p}……名字，可以告诉我吗？
+
+@input player_name 请输入你的名字 8
+
+yuki: {v=player_name}，{w=200}嗯，很好听的名字。
+yuki: 我们同班哦。{w=180}我带你去教室吧。
+
+@sfx sfx/step
+@hide yuki fade 0.3
+@bg classroom fade 0.5
+
+# ---------- 场景二：教室 ----------
+教室里只有风扇在转，粉笔灰浮在斜射进来的光柱里。
+雪乃把窗户推开一条缝。
+
+@char yuki smile center fade 0.35
+yuki: 这里夏天很热，但是傍晚会起风。
+yuki: 天台上能看到整个镇子。{p}你要不要……放学后一起去看看？
+
+@choice 要一起上天台吗？
+- 「好啊，一起去。」 -> roof_together {set trust = trust + 2}
+- 「我想先整理一下东西。」 -> stay_classroom
+- 「你平时都一个人去？」 -> ask_alone
+
+# ---------- 分支 A：留在教室 ----------
+@label stay_classroom
+@char yuki normal center fade 0.3
+yuki: 也是呢，第一天总是很忙。
+yuki: 那我先回去啦。{w=220}……明天见。
+
+@hide yuki fade 0.4
+太阳落下去的时候，教室只剩下我一个。
+桌子抽屉里留着一张便签，上面写着「天台的钥匙在门卫室」。
+@set trust = trust + 1
+
+@jump roof_alone
+
+# ---------- 分支 B：问她是不是一个人 ----------
+@label ask_alone
+@char yuki sad center fade 0.3
+yuki: 嗯。{w=300}那里很安静，没有人会来打扰。
+yuki: 一个人看夕阳，其实也挺好的。
+我看着她垂下去的眼睛，忽然觉得那句话里藏着什么。
+@set trust = trust + 1
+@jump roof_together
+
+# ---------- 场景三：天台 ----------
+@label roof_together
+@bg rooftop fade 0.7
+@char yuki smile left fade 0.4
+天台的风比想象中大。铁栏杆被晒了一整天，还留着温度。
+雪乃把头发别到耳后，靠在栏杆上看远处。
+
+yuki: 你看，{w=200}那边的河，{w=150}再远一点是我家。
+yuki: 我妈妈说，{w=180}琥珀就是把时间封起来的东西。
+yuki: 所以夏天要是能封起来就好了。{p}……你不觉得吗？
+
+@waitclick
+
+@shake 1 0.3
+远处传来一声闷响，是烟火大会在试放。
+
+@flash #ffe6a8 0.4
+@char yuki blush center fade 0.3
+yuki: 啊、吓了一跳……{w=200}喂，别笑我。
+
+@jump ending_check
+
+@label roof_alone
+@bg rooftop fade 0.7
+我一个人上了天台。
+风把校服吹得鼓起来，远处有人在放试放的烟火。
+没有人在身边，蝉声忽然变得很响。
+@char yuki smile right fade 0.5
+yuki: 果然还是来了啊。
+yuki: 我就说，你一定会想看这个的。
+@set trust = trust + 2
+
+# ---------- 结局 ----------
+@label ending_check
+
+@if trust >= 3
+@jump ending_good
+@else
+@jump ending_normal
+@endif
+
+@label ending_good
+@bgm bgm/amber
+@char yuki blush center fade 0.5
+yuki: {v=player_name}。
+yuki: 明年夏天，{w=200}我们再来一次吧。{p}说好了哦。
+
+@track ending.good trust=trust
+
+那一天的风，真的像被琥珀封住了一样。
+我没有回答，只是点了点头。
+
+@jump fin
+
+@label ending_normal
+@char yuki normal center fade 0.5
+yuki: 天要黑了，{w=200}回去吧。
+我们一前一后走下楼梯，谁都没再说话。
+蝉声一直响到楼下。
+
+@track ending.normal trust=trust
+
+@jump fin
+
+@label fin
+@hide * fade 0.8
+@bgmstop
+@wait 0.4
+未完待续。
+@end

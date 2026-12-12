@@ -1,0 +1,40 @@
+
+changeBg:rooftop.png -next;
+changeFigure:yuki-normal.png -left -next;
+天台的风比想象中大。铁栏杆被晒了一整天，还留着温度。;
+
+changeFigure:yuki-smile.png -left -next;
+雪乃:你看，那边是河，再远一点是我家。;
+雪乃:我妈妈说，琥珀就是把时间封起来的东西。;
+雪乃:所以夏天要是能封起来就好了。……你不觉得吗？;
+
+playEffect:step.mp3;
+雪乃:啊、刚才那是什么声音……;
+
+changeFigure:yuki-blush.png -center -next;
+雪乃:别、别笑我。;
+
+if:trust>=3:ending_good;
+jumpLabel:ending_normal;
+
+label:ending_good;
+bgm:amber.mp3 -volume=70 -enter=2000;
+changeFigure:yuki-blush.png -center -next;
+雪乃:{player_name}。;
+雪乃:明年夏天，我们再来一次吧。说好了哦。;
+那一天的风，真的像被琥珀封住了一样。;
+我没有回答，只是点了点头。;
+changeFigure:none -center -next;
+bgm:none;
+jumpLabel:fin;
+
+label:ending_normal;
+changeFigure:yuki-normal.png -center -next;
+雪乃:天要黑了，回去吧。;
+我们一前一后走下楼梯，谁都没再说话。;
+蝉声一直响到楼下。;
+changeFigure:none -center -next;
+bgm:none;
+
+label:fin;
+end;

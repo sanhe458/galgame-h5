@@ -1,0 +1,7 @@
+Game_name:琥珀之夏;
+Game_key:amberSummer2026;
+Title_img:title.png;
+Title_bgm:summer.mp3;
+Enable_Appreciation:true;
+Enable_Continue:true;
+Enable_flowchart:false;

@@ -1,0 +1,33 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+build/
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 日志与临时文件
+*.log
+.cache/
+tmp/
+coverage/
+
+# 本地私密文件
+.env
+.env.*
+*.pem
+*.key
+
+# 创游 Builda 工具链的本地状态
+.builda-agent/last-game-id
+.builda-agent/last-build.json
+.builda-agent/last-draft.json
+.builda-agent/last-version-id
+.builda-agent/tmp/
