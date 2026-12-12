@@ -563,6 +563,9 @@ export class Game {
       })),
       bgm: this.audio.bgmPath,
       bgmVolume: this.audio.bgmVolume,
+      // 这些是 restore() 要写回 GameState 的东西，少一个就会读档丢进度
+      vars: { ...this.state.vars },
+      callStack: this.state.callStack.slice(),
       playTime: Math.round(this.state.playTime),
       ...extra,
     }

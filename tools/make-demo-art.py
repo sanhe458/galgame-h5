@@ -12,7 +12,7 @@
 import os
 import math
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "demos", "demo", "assets", "res", "img")
+OUT = os.path.join(os.path.dirname(__file__), "..", "mini", "demos", "demo", "assets", "res", "img")
 BG = os.path.join(OUT, "bg")
 CHAR = os.path.join(OUT, "char")
 

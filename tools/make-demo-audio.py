@@ -17,7 +17,7 @@ import wave
 import numpy as np
 
 SR = 22050
-OUT = os.path.join(os.path.dirname(__file__), "..", "demos", "demo", "assets", "audio")
+OUT = os.path.join(os.path.dirname(__file__), "..", "mini", "demos", "demo", "assets", "audio")
 
 
 def adsr(n, attack=0.005, decay=0.6, sustain=0.2, release=0.3):
@@ -107,7 +107,7 @@ def build_step():
     return sig / max(1e-6, np.max(np.abs(sig))) * 0.8
 
 
-def write_ogg(samples, path):
+def write_audio(samples, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pcm = np.clip(samples, -1, 1)
     pcm16 = (pcm * 32767).astype("<i2")
@@ -118,8 +118,9 @@ def write_ogg(samples, path):
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm16.tobytes())
+    # 统一输出 mp3：iOS Safari 不支持 ogg，创游宿主与 mini 引擎也都按 mp3 找文件
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-c:a", "libvorbis", "-q:a", "2", path],
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-c:a", "libmp3lame", "-q:a", "4", path],
         check=True,
     )
     os.unlink(wav_path)
@@ -142,7 +143,7 @@ def main():
         ],
         lead_amp=0.11,
     )
-    write_ogg(summer, os.path.join(OUT, "bgm", "summer.ogg"))
+    write_audio(summer, os.path.join(OUT, "bgm", "summer.mp3"))
 
     amber = build(
         ["Am", "F", "C", "G"],
@@ -157,9 +158,9 @@ def main():
         lead_amp=0.1,
         bass_amp=0.14,
     )
-    write_ogg(amber, os.path.join(OUT, "bgm", "amber.ogg"))
+    write_audio(amber, os.path.join(OUT, "bgm", "amber.mp3"))
 
-    write_ogg(build_step(), os.path.join(OUT, "sfx", "step.ogg"))
+    write_audio(build_step(), os.path.join(OUT, "sfx", "step.mp3"))
 
 
 if __name__ == "__main__":

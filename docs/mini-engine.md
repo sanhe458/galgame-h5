@@ -33,6 +33,8 @@
 
 解析器在 `mini/src/core/parser.js`，分两个阶段：行扫描成语句树（`if` 用栈维护嵌套），再展平成线性指令，`if/elif/else` 提前编译成 `jumpifnot` + `jump`。
 
+本节是 mini 侧的完整命令表与语义；两套剧本格式（WebGAL `*.txt` 与 mini `*.gal`）的逐条对照和报错排查表见 [剧本语法](scripting.md)。
+
 ### 命令表
 
 | 指令 | 语法示例 | 说明 |
@@ -460,7 +462,7 @@ npm run build:check    # 只检查
 
 三条路，按「改得最少」选：
 
-1. **同结构替换**：把 `mini/demos/demo/assets/` 里的文件换成自己的素材，保持文件名（`res/img/bg/rooftop.svg`、`res/img/char/yuki-normal.svg`），`game.json` 一个字都不用改。音频要改扩展名到 `audio/bgm/summer.mp3`：剧本写的是 `@bgm bgm/summer`，`audioPath()` 给它补的是 `.mp3`，留在 `.ogg` 上不会响（iOS 也不支持 ogg）。
+1. **同结构替换**：把 `mini/demos/demo/assets/` 里的文件换成自己的素材，保持文件名（`res/img/bg/rooftop.svg`、`res/img/char/yuki-normal.svg`），`game.json` 一个字都不用改。音频是 mp3（`audio/bgm/summer.mp3`）：`audioPath()` 对不带扩展名的资源名补 `.mp3`，但剧本里建议写全。
 2. **换尺寸与格式**：改 `game.json` 的 `assets.base`、`assets.dirs.*`、`assets.imageExt`，剧本里的逻辑名不动。
    ```json
    { "assets": { "base": "assets/", "imageExt": "webp", "dirs": { "bg": "img/bg/", "char": "img/char/", "audio": "audio/" } } }
@@ -541,12 +543,14 @@ badge.style.cssText = [
 ].join(';')
 stage.uiLayer.append(badge)
 
-// 中途读档回到别的章节时，onChapter 不会再触发，这里补一次
-const syncBadge = () => {
+// 读档后 state.chapter 会变，但 onChapter 不会重放；loadFromSlot 调的就是实例上的 restore，
+// 所以包一层最省事
+const rawRestore = game.restore.bind(game)
+game.restore = async (record) => {
+  const res = await rawRestore(record)
   badge.textContent = game.state.chapter || ''
+  return res
 }
-game.stage.onResize(syncBadge)
-syncBadge()
 ```
 
 三条约束：

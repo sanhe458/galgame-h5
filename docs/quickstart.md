@@ -88,7 +88,7 @@ node tools/serve.mjs 5173 mini
 | `mini/demos/demo/script/main.gal` | 你的剧本；改完编译成 `main.json`（同目录同名） |
 | `mini/demos/demo/assets/res/img/bg/` | 背景图，剧本里写资源名（不带目录、可省扩展名） |
 | `mini/demos/demo/assets/res/img/char/` | 立绘，文件名要和 `game.json` 里 `characters.<id>.sprites` 的值一致 |
-| `mini/demos/demo/assets/audio/bgm/`、`audio/sfx/` | BGM / 音效，剧本里写 `bgm/xxx.ogg`、`sfx/xxx.ogg`（**带扩展名**，不写会默认按 `.mp3` 找） |
+| `mini/demos/demo/assets/audio/bgm/`、`audio/sfx/` | BGM / 音效，剧本里写 `bgm/xxx.mp3`、`sfx/xxx.mp3`（**带扩展名**，不写会默认按 `.mp3` 找） |
 | `mini/demos/demo/assets/res/img/ui/`、`img/cg/` | 可选，`game.json` 里预留了这两个目录，需要 UI 图 / 立绘 CG 时自己新建 |
 | `mini/index.html` | 如果换了配置或剧本路径，改里面的 `configUrl` / `scriptUrl`；`<title>` 也可以顺手改 |
 
@@ -105,7 +105,7 @@ galgame-h5/
 │   ├── assets/                已构建的 WebGAL 引擎 JS/CSS（不要手改）
 │   ├── icons/                 PWA 图标与 favicon
 │   ├── manifest.json          PWA 清单
-│   ├── webgal-serviceworker.js  离线缓存（localhost 与 iOS 会自动跳过）
+│   ├── webgal-serviceworker.js  引擎产物缓存（只缓存带哈希的 assets/*，localhost 与 iOS 自动跳过）
 │   ├── webgal-engine.json     引擎元信息（版本 4.7.0）
 │   ├── builda-boot.js         创游 Builda SDK 启动层
 │   ├── builda-cloud.js        云存档桥：本地 IndexedDB ↔ 创游 privateKV
@@ -142,7 +142,7 @@ galgame-h5/
 │   ├── serve.mjs              本地静态服务器（可指定端口和目录，会打印局域网地址）
 │   ├── galc-mini.mjs          mini 剧本编译器 / 语法检查 CLI
 │   ├── make-demo-art.py       生成示例 SVG 背景与立绘（只需标准库）
-│   ├── make-demo-audio.py     合成示例 BGM 与音效 ogg（需要 numpy + ffmpeg）
+│   ├── make-demo-audio.py     合成示例 BGM 与音效 mp3（需要 numpy + ffmpeg）
 │   └── sync-webgal-assets.sh  把 SVG/OGG 母版转成 WebGAL 要的 PNG/mp3
 ├── docs/                      文档
 ├── tests/                     测试目录（`node --test tests/`，当前还没有用例）
@@ -201,12 +201,11 @@ node tools/serve.mjs 5173 mini          # 端口 5173，服务 mini/ 目录
    bash tools/sync-webgal-assets.sh
    ```
 
-   脚本会：背景 `scale=1600:900` 转 PNG、立绘 `scale=800:1200` 转透明 PNG、`bgm/*.ogg` 与 `sfx/*.ogg` 转 mp3（音效进 `vocal/`）、再生成 `background/title.png`。
+   脚本会：背景 `scale=1600:900` 转 PNG、立绘 `scale=800:1200` 转透明 PNG、`bgm/*.mp3` 拷到 `bgm/`、`sfx/*.mp3` 拷到 `vocal/`、再生成 `background/title.png`。
 
-   > 注意路径：脚本里的源目录写的是仓库根的 `demos/demo/assets`，而示例素材实际在 `mini/demos/demo/assets`。直接跑会找不到源文件，先补一个软链即可（不污染仓库内容）：
+   > 脚本的源目录是 `mini/demos/demo/assets`，产物直接写回同一位置，不需要额外建软链：
    >
    > ```bash
-   > ln -s mini/demos demos              # 在仓库根执行，让 demos/demo/assets 指到 mini/demos/demo/assets
    > python3 tools/make-demo-art.py      # 只重画素材时才需要
    > python3 tools/make-demo-audio.py    # 只重做音频时才需要（依赖 numpy、ffmpeg）
    > bash tools/sync-webgal-assets.sh
@@ -238,7 +237,7 @@ node tools/serve.mjs 5173 mini          # 端口 5173，服务 mini/ 目录
 
    `tests/` 目录目前还没有用例，这条命令会报 `test failed`（无用例），发布前可以忽略。
 
-6. **缓存**：`webgal/index.html` 会注册 Service Worker（localhost、iOS、Electron 下自动跳过）。发布后改了 `webgal/game/` 里的内容，如果玩家还看到旧剧情，就是缓存没更新——让玩家强刷，或给 `webgal-serviceworker.js` 换个版本号让它重装。
+6. **缓存**：`webgal/index.html` 会注册 Service Worker（localhost、iOS、Electron 下自动跳过）。它只拦截**带哈希的引擎产物**（`webgal/assets/*-xxxxxxxx.js|css|ttf|woff`），`webgal/game/` 里的剧本、图片、音频**不进缓存**。所以换内容不用担心它；只有在你替换了 `webgal/assets/` 里的引擎文件、而文件名哈希没变时，才需要改 `webgal-serviceworker.js` 里的 `CACHE_NAME`（当前 `webgal-build-assets-v1`）让旧缓存失效。
 
 ---
 
@@ -252,10 +251,11 @@ node tools/serve.mjs 5173 mini          # 端口 5173，服务 mini/ 目录
 2. 打开 F12 → Console。WebGAL 会把启动期错误收集到 `window.__galErrors`，直接执行 `__galErrors` 就能看到第一条错。
 3. WebGAL 白屏但标题是「琥珀之夏 · galgame-h5 (WebGAL)」→ 多半是 WebGL 或资源问题（见 Q5、Q2）。
 4. mini 白屏且 Console 有 `加载失败 demos/demo/script/main.json（HTTP 404）` → 编译产物没生成，见 §5 第 1 步。
+5. 两条路线的 `index.html` 都引用了一个 `builda-sdk.js`（创游宿主在生产环境注入），本地直开时会有一次 404 和一句 `未检测到创游 SDK` 的提示，这是正常的，引擎会走本地降级实现（localStorage 存档 / HTMLAudio 播放）。
 
 **Q2：没有声音（BGM 不响）**
 
-- mini：剧本里的音频名**必须带扩展名**。`@bgm bgm/summer` 会被拼成 `audio/bgm/summer.mp3`，而示例素材是 `summer.ogg`，结果 404 静音；写成 `@bgm bgm/summer.ogg` 才对。Network 面板里看那条音频是不是 404 最快。
+- mini：剧本里的音频名**建议带扩展名**。不带时引擎会补 `.mp3`（`@bgm bgm/summer` → `audio/bgm/summer.mp3`），写成 `.ogg` 则会原样去找 ogg——iOS Safari 不支持，真机上是静音。Network 面板里看那条音频是不是 404 最快。
 - WebGAL：写 `bgm:summer.mp3`，文件名要在 `webgal/game/bgm/` 里真实存在；`playEffect:` 的音频在 `webgal/game/vocal/`，别放错目录。
 - 浏览器自动播放策略：第一次交互（点标题）之后才允许出声，这是正常的，本地点一下「开始游戏」就有声音了。
 - 系统音量 / 静音开关（iOS 的侧边静音键）也别忘了。
@@ -290,7 +290,7 @@ WebGAL 的 `webgal/index.html` 会按 2560×1440 目标分辨率做等比缩放�
 
 **Q8：改了剧本刷新却没变化**
 
-三种可能：① mini 改的是 `.gal`，页面读的是 `main.json`，要重编译；② 浏览器缓存，强刷（`Ctrl/Cmd + Shift + R`）或开 DevTools 的 Disable cache；③ WebGAL 注册了 Service Worker 缓存，见 §5 第 6 条。
+三种可能：① mini 改的是 `.gal`，页面读的是 `main.json`，要重编译；② 浏览器缓存，强刷（`Ctrl/Cmd + Shift + R`）或开 DevTools 的 Disable cache；③ 换了引擎文件但 `webgal/assets/` 里文件名哈希没变，Service Worker 还在喂旧的（见 §5 第 6 条）。`webgal/game/` 里的剧本不受 Service Worker 影响。
 
 **Q9：端口被占用（`EADDRINUSE`）**
 

@@ -27,9 +27,9 @@
 | 显示/切换立绘 | `changeFigure:yuki-smile.png -center -next;` | `@char yuki smile center fade 0.3` |
 | 移除立绘 | `changeFigure:none -center -next;` | `@hide yuki fade 0.3`，全部隐藏用 `@hide *` |
 | 立绘站位 | `-left` / `-center` / `-right` | `farleft` / `left` / `center`（=`middle`）/ `right` / `farright` |
-| BGM | `bgm:summer.mp3 -volume=60 -enter=1500;` | `@bgm bgm/summer.ogg 0.6` |
+| BGM | `bgm:summer.mp3 -volume=60 -enter=1500;` | `@bgm bgm/summer.mp3 0.6` |
 | 停止 BGM | `bgm:none;` | `@bgmstop` |
-| 音效 | `playEffect:step.mp3;` | `@sfx sfx/step.ogg` |
+| 音效 | `playEffect:step.mp3;` | `@sfx sfx/step.mp3` |
 | 角色台词 | `雪乃:台词;` | `yuki: 台词` |
 | 旁白 | 直接一行文本 + `;` | 直接一行文本（不以 `@`、不以 `id:` 开头） |
 | 变量赋值 | `setVar:trust=trust+1;` | `@set trust = trust + 1` |
@@ -231,9 +231,9 @@ node tools/galc-mini.mjs mini/demos/demo/script/main.gal --check
 | `@sfx 资源名 [音量]` / `@se` | 一次性音效 |
 | `@voice 资源名` / `@voicestop` | 语音通道（同时只响一条，别名 `@stopvoice`） |
 
-资源名相对 `game.json` 的 `assets.dirs.audio`（即 `mini/demos/demo/assets/audio/`），所以 `@bgm bgm/summer.ogg` 指向 `assets/audio/bgm/summer.ogg`。
+资源名相对 `game.json` 的 `assets.dirs.audio`（即 `mini/demos/demo/assets/audio/`），所以 `@bgm bgm/summer.mp3` 指向 `assets/audio/bgm/summer.mp3`。不带扩展名时引擎会补 `.mp3`，但建议一律写全。
 
-> 注意：音频名**不写扩展名时会默认拼 `.mp3`**（`mini/src/core/assets.js` 的 `audioPath`）。仓库示例素材是 `.ogg`，因此脚本里要写全 `bgm/summer.ogg`、`sfx/step.ogg`，否则请求 404、静音。图片则相反：不写扩展名时会按 `webp → png → jpg → jpeg → svg` 依次探测（`game.json` 用 `imageExt: "svg"` 固定住了）。
+> 注意：音频名**不写扩展名时会默认拼 `.mp3`**（`mini/src/core/assets.js` 的 `audioPath`）。示例素材就是 `.mp3`，但建议一律写全 `bgm/summer.mp3`、`sfx/step.mp3`——手头只有 ogg 时容易忘。图片则相反：不写扩展名时会按 `webp → png → jpg → jpeg → svg` 依次探测（`game.json` 用 `imageExt: "svg"` 固定住了）。
 
 时间与交互：
 
@@ -401,7 +401,7 @@ node tools/galc-mini.mjs mini/demos/demo/script/thirty.gal -o mini/demos/demo/sc
 @chapter 序章 · 校门
 
 @bg school_gate fade 0.5
-@bgm bgm/summer.ogg 0.6
+@bgm bgm/summer.mp3 0.6
 
 夏天的尾巴黏在皮肤上，蝉声像一层薄薄的网。
 
@@ -412,7 +412,7 @@ yuki: 啊，找到了。{w=200}你就是今天转来的那位吧？
 
 yuki: {v=player_name}，{w=150}嗯，很好听的名字。
 
-@sfx sfx/step.ogg
+@sfx sfx/step.mp3
 @hide yuki fade 0.3
 @bg rooftop fade 0.6
 @char yuki normal left fade 0.4
@@ -459,7 +459,7 @@ yuki: 那……明天见。
 | mini 里背景 404 但文件明明在 | `game.json` 写死了 `imageExt: "svg"`，实际是 png | 改 `imageExt`，或删掉让它按 `webp→png→jpg→jpeg→svg` 探测 |
 | 立绘不显示 | `@char` 的表达式名在 `game.json` 的 `characters.<id>.sprites` 里没定义；或先 `@hide` 后忘了再 `@char`；WebGAL 是 `changeFigure:none` 之后忘记重新显示 | mini 检查 `game.json` 的 `sprites` 映射（`smile` → `yuki-smile`）；WebGAL 检查文件名大小写 |
 | 立绘站位没变 | 位置写在表情前面导致被当成表情名 | 位置关键字（`left`/`center`/…）与表情名不要重名；不确定就按「表情 + 位置 + 转场 + 时长」顺序写 |
-| BGM 没声音 | mini：资源名漏了扩展名 → 被拼成 `.mp3`，而素材是 `.ogg`；WebGAL：文件名漏了 `.mp3` | mini 写 `@bgm bgm/summer.ogg`；WebGAL 写 `bgm:summer.mp3`。Network 面板看是否 404 |
+| BGM 没声音 | 素材是 ogg（iOS 不支持），或剧本里的文件名与素材不一致 | 统一用 mp3，mini 写 `@bgm bgm/summer.mp3`、WebGAL 写 `bgm:summer.mp3`；Network 面板看是否 404 |
 | 选择支点了没反应 | 选项 `->` 指到了不存在的标签（编译期会报，但热重载时可能吃到旧 `main.json`）；或选项条件 `[if]` 不成立整条被隐藏 | 重新编译 `main.json`；检查 `[if 条件]` 用的变量当前值 |
 | 改完 `.gal` 剧情没变 | 页面加载的是编译产物 `main.json` | 重跑 `node tools/galc-mini.mjs mini/demos/demo/script/main.gal -o mini/demos/demo/script/main.json`，再强刷页面 |
 | WebGAL 每句台词都要点两次才换画面 | `changeBg` / `changeFigure` 漏了 `-next` | 补 `-next`，让演出跟着下一句一起生效 |

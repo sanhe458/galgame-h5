@@ -1,6 +1,6 @@
 {
   "title": "琥珀之夏",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "savePrefix": "gal",
   "theme": "default",
   "assets": {
@@ -27,7 +27,8 @@
         "normal": "yuki-normal",
         "smile": "yuki-smile",
         "blush": "yuki-blush",
-        "sad": "yuki-sad"
+        "sad": "yuki-sad",
+        "surprised": "yuki-surprised"
       }
     },
     "ren": {

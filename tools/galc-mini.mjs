@@ -2,9 +2,9 @@
 /**
  * galc —— 剧本编译器 CLI
  *
- *   node tools/galc.mjs demos/demo/script/main.gal -o demos/demo/script/main.json
- *   node tools/galc.mjs demos/demo/script/main.gal --check     # 只检查语法，不写文件
- *   node tools/galc.mjs "script/**\/*.gal"                     # 批量
+ *   node tools/galc-mini.mjs demos/demo/script/main.gal -o demos/demo/script/main.json
+ *   node tools/galc-mini.mjs demos/demo/script/main.gal --check     # 只检查语法，不写文件
+ *   node tools/galc-mini.mjs "script/**\/*.gal"                     # 批量
  *
  * 运行时的引擎也能直接吃 .gal 源码（parse 就在 mini/src/core/parser.js 里），
  * 编译成 JSON 只是为了：省掉手机上解析的时间、让语法错误在提交前就暴露。

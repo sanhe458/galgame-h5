@@ -2,6 +2,25 @@
 
 本项目遵循「大版本 . 功能 . 修复 . 微调」的四段编号，正式发布时省略末段为 0。
 
+## 0.2.1 — 2026-12-12
+
+子代理复核文档时发现的真实缺陷，一并修掉。
+
+### 修复
+
+- **存档丢变量**：`snapshot()` 只存了视觉状态，`vars`/`callStack` 没带上，读档后变量全部归零。现在会一起写进快照
+- **示例没声音**：`@bgm bgm/summer` 会被补成 `.mp3`，而素材是 `.ogg`，本地跑 demo 一直静音。示例音频统一改为 mp3（iOS Safari 也不支持 ogg），剧本写全扩展名
+- **素材脚本路径错**：`make-demo-art.py` / `make-demo-audio.py` / `sync-webgal-assets.sh` 的源目录指向仓库根的 `demos/`，实际在 `mini/demos/`，直接跑会找不到文件
+- **表情缺映射**：`yuki-surprised` 有图但 `game.json` 里没登记，剧本取不到
+- 版本号统一到 0.2.0（`package.json` / `mini/src/galgame.js` / `game.json`）
+- `galc-mini.mjs` 头部注释里的命令名少了 `-mini`
+- `mini/index.html` 里一个没有任何 CSS 消费的 `gal-lite` 标记
+
+### 文档
+
+- 音频示例全部改为 mp3，去掉"本地没有 BGM"这类已过时的说明
+- 补上 `docs/screenshots/` 三张截图与 README 的效果段
+
 ## 0.2.0 — 2026-12-12
 
 把仓库从"自研引擎"升级成"两条路线"，并把创游接入做完整。

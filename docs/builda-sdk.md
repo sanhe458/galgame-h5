@@ -140,7 +140,7 @@ await Builda.audio.playBGM('audio/bgm/summer.mp3', { loop: true, volume: 0.6 })
 await Builda.audio.stopBGM()
 
 // 音效；同一个 sessionId 会互相打断（语音就用这个）
-await Builda.audio.playSFX('audio/sfx/step.ogg', { volume: 0.8 })
+await Builda.audio.playSFX('audio/sfx/step.mp3', { volume: 0.8 })
 await Builda.audio.playSFX('audio/vocal/yuki_01.mp3', { sessionId: 'voice' })
 
 // 演出用的临时压低（不是玩家开关）

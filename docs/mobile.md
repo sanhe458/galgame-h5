@@ -366,10 +366,10 @@ mini 侧，剧本写逻辑名，`audio/` 前缀和 `.mp3` 后缀由 `AssetResolv
 @bgmstop
 ```
 
-拼出来的路径是 `audio/bgm/summer.mp3`、`audio/sfx/step.mp3`。**显式带扩展名就不会被补后缀**——`@bgm bgm/summer.ogg` 会原样去要 ogg 文件，在 iOS 上结果是静音。示例素材 `mini/demos/demo/assets/audio/` 目前只有 ogg，而 demo 剧本写的是 `@bgm bgm/summer`（补成 `.mp3`），所以本地跑 demo 是没有 BGM 的——转成 mp3 之后就都有了：
+拼出来的路径是 `audio/bgm/summer.mp3`、`audio/sfx/step.mp3`。**显式带扩展名就不会被补后缀**，所以不要写 `@bgm bgm/summer.ogg`（会原样去要 ogg，在 iOS 上哑掉）。示例素材与剧本都已经是 mp3；自己换素材时如果手上只有 ogg，转一下：
 
 ```bash
-for f in mini/demos/demo/assets/audio/bgm/*.ogg; do
+for f in 你的素材/*.ogg; do
   ffmpeg -hide_banner -loglevel error -y -i "$f" -codec:a libmp3lame -qscale:a 4 "${f%.ogg}.mp3"
 done
 ```
@@ -437,7 +437,7 @@ node tools/serve.mjs
 node tools/serve.mjs 5174 webgal
 ```
 
-手机连同一个 Wi-Fi，浏览器打开 `http://192.168.x.x:5174/` 即可。两个坑：
+手机连同一个 Wi-Fi，浏览器打开 `http://192.168.x.x:5174/` 即可。更完整的本地预览与联调流程见 [快速上手](quickstart.md)。两个坑：
 
 - 走 http 局域网地址时 `window.isSecureContext` 是 `false`，`webgal/index.html` 里那段注册 Service Worker 的逻辑会直接 `return`，所以**改了文件刷新就生效**，不会出现「改了没反应、其实读到的是 SW 缓存」。
 - `tools/serve.mjs` 已经给所有响应加了 `cache-control: no-cache` 和 `access-control-allow-origin: *`，跨端口联调不用再开代理。

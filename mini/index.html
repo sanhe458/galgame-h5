@@ -74,7 +74,7 @@
       // 低端机（核数少 / 内存小）关掉毛玻璃和滤镜，帧率优先
       const cores = navigator.hardwareConcurrency || 4
       const mem = navigator.deviceMemory || 4
-      if (cores <= 4 && mem <= 4) document.documentElement.classList.add('gal-lite')
+      const lowEnd = cores <= 4 && mem <= 4
 
       try {
         const game = await createGame({
@@ -85,9 +85,8 @@
         })
         // 方便在控制台里调试：window.__game.state.vars 之类
         window.__game = game
-        if (document.documentElement.classList.contains('gal-lite')) {
-          game.stage.root.classList.add('is-lite')
-        }
+        // 低端机（核数少 / 内存小）关掉毛玻璃与滤镜，帧率优先
+        if (lowEnd) game.stage.root.classList.add('is-lite')
       } catch (err) {
         console.error(err)
         showError(app, err)
