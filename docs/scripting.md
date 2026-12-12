@@ -109,7 +109,7 @@ Enable_flowchart:false;
 | `-buttonText=文字` | `getUserInput` | 确认按钮文案，如 `确定` |
 | `-defaultValue=文字` | `getUserInput` | 输入框预填值，如 `你` |
 
-`-title` / `-buttonText` / `-defaultValue` 的值里有空格时不要加引号以外的分隔；中文照写即可。多个参数之间用空格分开，顺序随意。
+参数之间用空格分隔、顺序随意，所以 `=` 后面的值不要再带空格（`-title=请输入 名字` 会被截断成两个参数）。中文可以直接写，不需要引号。
 
 ### 2.4 变量与条件
 
@@ -135,21 +135,21 @@ label:ending_good;
 
 ### 2.5 最大的坑：整行 `//` 会被当成台词
 
-WebGAL 没有真正的注释语法。解析时**不匹配任何命令的行一律当旁白台词**，所以：
+WebGAL 没有独立的注释语句。它的切分规则是「按 `;` 切段，**第一个 `;` 之前算语句，之后的内容整体丢弃**」。所以「注释」只能挂在分号后面：
+
+```
+changeBg:school_gate.png -next;   // 校门，下一句生效时切背景
+bgm:summer.mp3 -volume=60 -enter=1500;   // 序章主题
+```
+
+而整行注释前面没有分号，这一整行就成了一条语句——它不匹配任何命令，于是被当成旁白台词显示出来：
 
 ```
 // 这一段是校门场景        ← 错：游戏里会把这一整行显示成旁白
 changeBg:school_gate.png -next;
 ```
 
-正确做法是把注释挂在行尾：
-
-```
-changeBg:school_gate.png -next;   // 校门，淡入下一句再切
-bgm:summer.mp3 -volume=60 -enter=1500;   // 序章主题
-```
-
-想在剧本里留大段说明，写到 `docs/` 里，或者用不会被当成台词的方式（例如把说明写在另一个 `.md` 文件）。调试时如果看到屏幕上冒出一行 `// xxx`，就是这个原因。
+屏幕上冒出一行 `// xxx` 就是这个原因。要留大段说明，写到 `docs/` 里，别放进 `.txt`；脚本里的临时注释一律跟在 `;` 后面。
 
 其他容易踩的点：
 
@@ -183,7 +183,7 @@ node tools/galc-mini.mjs mini/demos/demo/script/main.gal --check
 | `yuki: 台词` / `yuki：台词` | 角色台词，`id` 必须是 `game.json` 里 `characters` 的键（`yuki`、`ren`），半角/全角冒号都行 |
 | 其它 | 旁白 |
 
-指令名大小写不敏感（内部统一转小写）。参数按空白切分，含空格要用引号：`@toast "带 空格 的提示"`。
+指令名大小写不敏感（内部统一转小写）。参数按空白切分；`@say`、`@char`、`@hide`、`@bg`、`@bgm`、`@sfx`、`@input`、`@track`、`@wait`、`@shake`、`@flash` 的参数支持引号包住空格（如 `@say yuki "你 好"`），而 `@toast`、`@chapter` 直接吃整行剩余文本，加引号会连引号一起显示。
 
 ### 3.2 指令表
 

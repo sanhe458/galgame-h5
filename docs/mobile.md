@@ -87,12 +87,12 @@ window.addEventListener('orientationchange', () => setTimeout(applyInsets, 120),
 }
 
 /* 底部 UI：永远压在 home indicator 之上 */
-.gal-dialogue {
+.hud-bottom {
   margin-bottom: calc(max(14px, var(--sa-bottom)) + 6px);
 }
 
 /* 左右内边距：刘海在横屏时会跑到左右两边 */
-.gal-hud {
+.hud {
   padding-left: max(16px, calc(var(--sa-left) + 14px));
   padding-right: max(16px, calc(var(--sa-right) + 14px));
 }
@@ -193,7 +193,11 @@ mini 的断点变量在 `mini/src/styles/galgame.css`：
     const sync = () => {
       gate.hidden = !mq.matches
       // 遮罩出现时把游戏音停掉，避免玩家在竖屏下只听到声音
-      if (mq.matches) window.Builda?.audio?.stopBGM?.().catch?.(() => {})
+      if (mq.matches) {
+        try {
+          window.Builda?.audio?.stopBGM?.()
+        } catch (e) {}
+      }
     }
     if (mq.addEventListener) mq.addEventListener('change', sync)
     else mq.addListener(sync)
@@ -312,10 +316,10 @@ const mem = navigator.deviceMemory || 4
 if (cores <= 4 && mem <= 4) document.documentElement.classList.add('gal-lite')
 ```
 
-注意真正生效的类名是**引擎自己加的那个**：`game.stage.root` 上的 `is-lite`（`mini/index.html` 里创建完游戏后补的一行）。HTML 根节点上的 `gal-lite` 只是给页面自己的标记位。
+真正生效的类名是**引擎加在舞台根节点上的那个**：`game.stage.root` 上的 `is-lite`（`mini/index.html` 创建完游戏后补的一行）。HTML 根节点上的 `gal-lite` 只是页面自己的标记位，CSS 里没有它。
 
 ```js
-const game = await createGame({ mount: app, configUrl: 'demos/demo/game.json', showTitle: true })
+const game = await createGame({ mount: '#app', configUrl: 'demos/demo/game.json', showTitle: true })
 if (document.documentElement.classList.contains('gal-lite')) {
   game.stage.root.classList.add('is-lite')
 }
@@ -362,7 +366,7 @@ mini 侧，剧本写逻辑名，`audio/` 前缀和 `.mp3` 后缀由 `AssetResolv
 @bgmstop
 ```
 
-拼出来的路径是 `audio/bgm/summer.mp3`、`audio/sfx/step.mp3`。**显式带扩展名就不会被补后缀**——`@bgm bgm/summer.ogg` 会原样去要 ogg 文件，在 iOS 上结果是静音。示例素材 `mini/demos/demo/assets/audio/` 目前就是 ogg，换成 mp3 才能上 iPhone：
+拼出来的路径是 `audio/bgm/summer.mp3`、`audio/sfx/step.mp3`。**显式带扩展名就不会被补后缀**——`@bgm bgm/summer.ogg` 会原样去要 ogg 文件，在 iOS 上结果是静音。示例素材 `mini/demos/demo/assets/audio/` 目前只有 ogg，而 demo 剧本写的是 `@bgm bgm/summer`（补成 `.mp3`），所以本地跑 demo 是没有 BGM 的——转成 mp3 之后就都有了：
 
 ```bash
 for f in mini/demos/demo/assets/audio/bgm/*.ogg; do
@@ -414,7 +418,7 @@ WebGAL 发行版自带中文字体（资源圆体 / 思源宋体），光字体�
 }
 ```
 
-3. `font-display: swap` 必须留：字体没下完时先用系统字体渲染，到了再换，避免首屏 3 秒空白文字。
+3. `font-display: swap` 必须留：字体没下完时先用系统字体渲染，到了再换，避免首屏出现一段空白文字。
 4. 只要某一个界面用官方字形（比如标题 logo），就用子集字体单独挂一个 `font-family`，别让整包字体影响正文首屏。
 
 ---

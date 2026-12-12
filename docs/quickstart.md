@@ -16,7 +16,8 @@
 | Node.js | **≥ 18**（`package.json` 的 `engines`） | 跑任何路线都要（`tools/serve.mjs`、`tools/galc-mini.mjs`） |
 | 浏览器 | 支持 ES module；WebGAL 路线还需要 **WebGL** | 预览 |
 | ffmpeg | 任意较新版本 | **只有**生成/转换素材时需要（`tools/make-demo-audio.py`、`tools/sync-webgal-assets.sh`） |
-| python3 + numpy | python3.9+、numpy | **只有** `tools/make-demo-art.py`（不需要 numpy）和 `tools/make-demo-audio.py`（需要 numpy）时用 |
+| python3 | 3.9+ | **只有** `tools/make-demo-art.py`（只用标准库）和 `tools/make-demo-audio.py` 需要 |
+| numpy | 任意较新版本 | **只有** `tools/make-demo-audio.py` 需要（合成正弦波） |
 | 手机 / 平板 | 与电脑同一 Wi-Fi | 真机联调，直接用局域网 IP 打开，不用装 App |
 
 项目**零依赖**：没有 `node_modules`，不用 `npm install`，也没有打包步骤。`webgal/assets/` 里是已经构建好的 WebGAL 引擎文件。
@@ -205,7 +206,7 @@ node tools/serve.mjs 5173 mini          # 端口 5173，服务 mini/ 目录
    > 注意路径：脚本里的源目录写的是仓库根的 `demos/demo/assets`，而示例素材实际在 `mini/demos/demo/assets`。直接跑会找不到源文件，先补一个软链即可（不污染仓库内容）：
    >
    > ```bash
-   > ln -s ../mini/demos demos
+   > ln -s mini/demos demos              # 在仓库根执行，让 demos/demo/assets 指到 mini/demos/demo/assets
    > python3 tools/make-demo-art.py      # 只重画素材时才需要
    > python3 tools/make-demo-audio.py    # 只重做音频时才需要（依赖 numpy、ffmpeg）
    > bash tools/sync-webgal-assets.sh

@@ -15,6 +15,20 @@
 
 两条路线都已经接好创游 SDK，见 [docs/builda-sdk.md](docs/builda-sdk.md)。
 
+## 效果
+
+**WebGAL 路线**（`webgal/`）—— 官方模板的标题页，右侧平台控制栏是引擎自带的：
+
+![WebGAL 标题页](docs/screenshots/webgal-title.png)
+
+**轻量路线**（`mini/`）—— 标题页与对白：
+
+| 标题页 | 对白 |
+|---|---|
+| ![mini 标题页](docs/screenshots/mini-title.png) | ![mini 对白](docs/screenshots/mini-dialogue.png) |
+
+截图来自本地示例《琥珀之夏》，素材是 `tools/make-demo-*.py` 程序生成的占位图。
+
 ---
 
 ## 快速开始

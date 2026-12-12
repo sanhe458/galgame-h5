@@ -134,7 +134,7 @@ yuki: 好久不见，{v=player_name}。
 
 ### createGame(options)
 
-入口是 `mini/src/galgame.js` 的 `createGame()`，返回 `Promise<Game>`。启动顺序是硬要求：建桥接 → `bridge.ready()` → 读配置 → 建 Game 并 `boot()` → 加载剧本 → 按 `showTitle / autoStart` 决定进标题还是直接开跑。
+入口是 `mini/src/galgame.js` 的 `createGame()`，返回 `Promise<Game>`。下面几段脚本按 `mini/index.html` 的位置写，路径相对 `mini/`——`configUrl` 之类是 `fetch` 的地址，跟着页面走，跟源码文件在哪无关。启动顺序是硬要求：建桥接 → `bridge.ready()` → 读配置 → 建 Game 并 `boot()` → 加载剧本 → 按 `showTitle / autoStart` 决定进标题还是直接开跑。
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ yuki: 好久不见，{v=player_name}。
 | `autoStart` | `boolean` | 默认 `true`；传 `false` 就只建实例不启动剧情。 |
 | `startLabel` | `string` | 直接启动时从哪个标签开始，默认 `'start'`。 |
 | `showTitle` | `boolean` | `true` 时先显示标题画面（开始 / 继续 / 设置）。 |
-| `resume` | `boolean` | 不显示标题时，先尝试 `continueFromLast()`，没有存档才从头开始。**这个方法体里的参数在 JSDoc 里没写，只在实现里有。** |
+| `resume` | `boolean` | 不显示标题时，先尝试 `continueFromLast()`，没有存档才从头开始。**JSDoc 里没列这个参数，是 `createGame` 实现里直接读的（`options.resume`）。** |
 | `forceLocal` | `boolean` | 强制走 `LocalHost`（localStorage + HTMLAudio），不看有没有宿主。 |
 | `onError` | `(err) => void` | 剧本执行期异常回调，默认 `console.error`。 |
 | `onEnd` | `() => void` | 剧本跑完（`@end` 或指针走到底）时触发。 |
@@ -303,7 +303,7 @@ console.log(game.paused)
 | `assets.dirs.ui` | `'res/img/ui/'` | 标题 logo 这类 UI 图（`titleScreen.logo` 走这个目录）。 |
 | `assets.dirs.cg` | `'res/img/cg/'` | CG 预留目录。 |
 | `assets.dirs.audio` | `'audio/'` | 音频子目录；`@bgm bgm/summer` 会拼成 `audio/bgm/summer.mp3`。 |
-| `initialVars` | `{}` | 初始变量。新游戏时整体重置成这份；`checkpoint` 里已读记录不清。 |
+| `initialVars` | `{}` | 初始变量。`startFromTitle()` 会把变量整体重置成这份，但已读记录保留，快进体验不受影响。 |
 | `characters.<id>.name` | id 本身 | 对话框名牌显示的名字。中文名写这里，剧本里只用 ASCII id。 |
 | `characters.<id>.color` | — | 名牌文字颜色（CSS 颜色值）。 |
 | `characters.<id>.sprites` | — | `表情名 → 资源名` 的映射。直接给字符串（`"sprite": "yuki-normal"`）就是单表情。`@char yuki smile` 找不到 `smile` 时退回 `normal`，再退回第一个键。 |
@@ -382,13 +382,20 @@ console.log(game.paused)
     bgm: 'audio/bgm/summer.mp3',
     bgmVolume: 1,
     playTime: 137,
-    vars: { trust: 2, player_name: '你', met_ren: 0 },
-    callStack: [],
   },
 }
 ```
 
-`vars` / `callStack` 来自 `GameState.toJSON()`，由 `snapshot()` 合并进去；读档时 `restore()` 用 `state.loadJSON(snap)` 还原，把视觉状态一次性摆好，然后从 `pc` 继续跑。
+`snapshot()` 出来的就是上面这 10 个字段，**没有 `vars` 和 `callStack`**。而 `restore()` 是用 `this.state.loadJSON(snap)` 还原状态的，`loadJSON` 读的是 `snap.vars` / `snap.callStack`——所以默认存档不带变量。要把变量一起存，用 `snapshot(extra)` 的合并口：
+
+```js
+// 自己存：把 state.toJSON() 合进快照
+const snap = game.snapshot(game.state.toJSON())
+await game.store.saveSlot('3', { chapter: game.state.chapter, preview: game.snapshot().preview, snapshot: snap })
+// 读的时候 vars 就能被 state.loadJSON() 拿回来
+```
+
+`restore()` 之后视觉状态一次性摆好（背景直设、立绘无动画上屏、BGM 续上），然后从 `pc` 继续跑，不重建任何对象。
 
 ### 返回值约定
 
@@ -424,8 +431,8 @@ node tools/galc-mini.mjs mini/demos/demo/script/main.gal --check -q
 输出形如：
 
 ```text
-✓ mini/demos/demo/script/main.gal  96 条指令 · 31 句台词 · 14 个标签 · 1 个选择支
-  → /.../mini/demos/demo/script/main.json  (12.7 KB)
+✓ mini/demos/demo/script/main.gal  79 条指令 · 37 句台词 · 9 个标签 · 1 个选择支
+  → /.../mini/demos/demo/script/main.json  (5.7 KB)
 ```
 
 语法错误会带行号和原文，一次最多列 20 条，其余折叠：
@@ -453,7 +460,7 @@ npm run build:check    # 只检查
 
 三条路，按「改得最少」选：
 
-1. **同结构替换**：把 `mini/demos/demo/assets/` 里的 SVG/OGG 换成自己的文件，保持文件名（`res/img/bg/rooftop.svg`、`res/img/char/yuki-normal.svg`、`audio/bgm/summer.ogg`），`game.json` 一个字都不用改。
+1. **同结构替换**：把 `mini/demos/demo/assets/` 里的文件换成自己的素材，保持文件名（`res/img/bg/rooftop.svg`、`res/img/char/yuki-normal.svg`），`game.json` 一个字都不用改。音频要改扩展名到 `audio/bgm/summer.mp3`：剧本写的是 `@bgm bgm/summer`，`audioPath()` 给它补的是 `.mp3`，留在 `.ogg` 上不会响（iOS 也不支持 ogg）。
 2. **换尺寸与格式**：改 `game.json` 的 `assets.base`、`assets.dirs.*`、`assets.imageExt`，剧本里的逻辑名不动。
    ```json
    { "assets": { "base": "assets/", "imageExt": "webp", "dirs": { "bg": "img/bg/", "char": "img/char/", "audio": "audio/" } } }
@@ -506,11 +513,18 @@ npm run build:check    # 只检查
 以「右上角加一个章节标题条」为例，只碰 `stage.js` 的层和 CSS 变量，不动引擎：
 
 ```js
-// 拿到 game 之后，往 UI 层里塞一个自己的节点
-const game = await createGame({ mount: '#app', configUrl: 'demos/demo/game.json' })
+// 章节变化时同步徽标：用 createGame 的 onChapter，别去监听 DOM
+let badge = null
+const game = await createGame({
+  mount: '#app',
+  configUrl: 'demos/demo/game.json',
+  onChapter: (title) => {
+    if (badge) badge.textContent = title
+  },
+})
 const stage = game.stage
 
-const badge = document.createElement('div')
+badge = document.createElement('div')
 badge.className = 'my-chapter-badge'
 badge.textContent = game.state.chapter || ''
 badge.style.cssText = [
@@ -527,10 +541,12 @@ badge.style.cssText = [
 ].join(';')
 stage.uiLayer.append(badge)
 
-// 章节变化时同步（onChapter 是 createGame 的参数，这里用 state 兜底）
-new MutationObserver(() => (badge.textContent = game.state.chapter || '')).observe(stage.dialogue, {
-  attributes: true,
-})
+// 中途读档回到别的章节时，onChapter 不会再触发，这里补一次
+const syncBadge = () => {
+  badge.textContent = game.state.chapter || ''
+}
+game.stage.onResize(syncBadge)
+syncBadge()
 ```
 
 三条约束：
