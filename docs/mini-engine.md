@@ -378,7 +378,7 @@ console.log(game.paused)
     scriptSource: 'main.gal',
     chapter: '序章 · 蝉鸣之前',
     preview: { who: 'yuki', name: '雪乃', text: '…' },
-    bg: 'demos/demo/assets/res/img/bg/classroom.svg',
+    bg: 'demos/demo/assets/res/img/bg/classroom.webp',
     bgName: 'classroom',
     characters: [{ id: 'yuki', expr: 'smile', pos: 'center', scale: 1 }],
     bgm: 'audio/bgm/summer.mp3',
@@ -462,7 +462,7 @@ npm run build:check    # 只检查
 
 三条路，按「改得最少」选：
 
-1. **同结构替换**：把 `mini/demos/demo/assets/` 里的文件换成自己的素材，保持文件名（`res/img/bg/rooftop.svg`、`res/img/char/yuki-normal.svg`），`game.json` 一个字都不用改。音频是 mp3（`audio/bgm/summer.mp3`）：`audioPath()` 对不带扩展名的资源名补 `.mp3`，但剧本里建议写全。
+1. **同结构替换**：把 `mini/demos/demo/assets/` 里的文件换成自己的素材，保持文件名（`res/img/bg/rooftop.webp`、`res/img/char/yuki-normal.webp`），`game.json` 一个字都不用改。音频是 mp3（`audio/bgm/summer.mp3`）：`audioPath()` 对不带扩展名的资源名补 `.mp3`，但剧本里建议写全。
 2. **换尺寸与格式**：改 `game.json` 的 `assets.base`、`assets.dirs.*`、`assets.imageExt`，剧本里的逻辑名不动。
    ```json
    { "assets": { "base": "assets/", "imageExt": "webp", "dirs": { "bg": "img/bg/", "char": "img/char/", "audio": "audio/" } } }

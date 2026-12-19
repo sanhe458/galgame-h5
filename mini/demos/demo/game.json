@@ -1,11 +1,11 @@
 {
   "title": "琥珀之夏",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "savePrefix": "gal",
   "theme": "default",
   "assets": {
     "base": "demos/demo/assets/",
-    "imageExt": "svg",
+    "imageExt": "webp",
     "dirs": {
       "bg": "res/img/bg/",
       "char": "res/img/char/",
@@ -27,8 +27,7 @@
         "normal": "yuki-normal",
         "smile": "yuki-smile",
         "blush": "yuki-blush",
-        "sad": "yuki-sad",
-        "surprised": "yuki-surprised"
+        "sad": "yuki-sad"
       }
     },
     "ren": {
@@ -37,7 +36,8 @@
       "sprites": {
         "normal": "ren-normal",
         "smile": "ren-smile",
-        "serious": "ren-serious"
+        "serious": "ren-serious",
+        "surprised": "ren-surprised"
       }
     }
   },
@@ -45,7 +45,7 @@
     "kicker": "VISUAL NOVEL",
     "title": "琥珀之夏",
     "subtitle": "A SUMMER SEALED IN AMBER",
-    "background": "rooftop",
+    "background": "title",
     "footer": "galgame-h5 · 手机 / 平板 · 创游 Builda 适配",
     "jp": "こはくのなつ",
     "rule": "AMBER"

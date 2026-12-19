@@ -46,7 +46,7 @@
 node tools/galc-mini.mjs mini/demos/demo/script/main.gal --check     # 轻量路线
 # WebGAL 的剧本没有本地校验器，靠 builda dev 试玩确认
 
-# 2. 素材同步（改了 SVG/OGG 源之后必跑）
+# 2. 素材同步（改了 mini 侧素材后必跑）
 bash tools/sync-webgal-assets.sh
 
 # 3. 本地跑一遍两个入口
@@ -102,7 +102,7 @@ du -sh webgal mini
 | 打开白屏 | 路径写错/主 chunk 缺失 | 对齐 `builda-boot.js` 里的 `import('./assets/index-*.js')` 与实际文件名 |
 | 打开后立刻退出 | 没调 `ready` | 见 [builda-sdk.md](builda-sdk.md) 第 2 节 |
 | 存档不跨设备 | 写到了 localStorage | 必须走 privateKV |
-| 没有声音 | ogg 素材 | 转 mp3 |
+| 没有声音 | ogg 素材 | 转 mp3（示例已统一 mp3） |
 | 审核被拒：疑似侵权素材 | 用了来源不明的立绘/BGM | 换素材，保留授权凭证 |
 
 ---

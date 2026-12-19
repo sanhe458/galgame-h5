@@ -26,19 +26,23 @@
   /* 排版 */
   --dialogue-font-size: 16px;
   --dialogue-line-height: 1.75;
-  --dialogue-bottom: calc(max(14px, var(--sa-bottom)) + 6px);
+  --dialogue-bottom: 20px;
   --dialogue-radius: 18px;
-  --ui-pad-x: max(16px, calc(var(--sa-left) + 14px));
-  --ui-pad-right: max(16px, calc(var(--sa-right) + 14px));
+  --ui-pad-x: 16px;
+  --ui-pad-right: 16px;
 
-  /* 立绘 */
-  --char-height: 88%;
+  /* 立绘：高度用 vh 数字（88 = 88vh），宽度 = 高度 × 图片宽高比，避免绝对定位 shrink-to-fit 压扁 */
+  --char-height: 88;
+  --char-ratio: 0.6667;
   --char-max-w: 46vw;
   --char-dur: 0.3s;
 
   /* 铺满宿主容器；容器需要 position:relative / 有尺寸（见 docs/quickstart.md） */
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   overflow: hidden;
   background: #06070a;
   color: var(--gal-ink);
@@ -60,7 +64,10 @@
 
 .gal-viewport {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   overflow: hidden;
   isolation: isolate;
 }
@@ -72,12 +79,18 @@
 .gal-fx-layer,
 .gal-ui {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
 }
 
 .gal-bg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -102,7 +115,8 @@
   position: absolute;
   bottom: 0;
   left: var(--pos-x, 50%);
-  height: var(--char-height);
+  height: calc(var(--char-height) * 1vh);
+  width: calc(var(--char-height) * 1vh * var(--char-ratio));
   max-width: var(--char-max-w);
   transform: translateX(-50%) scale(var(--char-scale, 1));
   transform-origin: bottom center;
@@ -134,8 +148,7 @@
 
 .gal-char-img {
   height: 100%;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   object-fit: contain;
   object-position: bottom center;
   display: block;
@@ -159,7 +172,10 @@
 
 .gal-flash {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
 }
 
 .gal-viewport.is-shaking {
@@ -192,7 +208,6 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 8px;
   padding: 0 var(--ui-pad-right) var(--dialogue-bottom) var(--ui-pad-x);
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -207,7 +222,6 @@
 .gal-toolbar {
   align-self: flex-end;
   display: flex;
-  gap: 6px;
   padding: 0;
   margin-bottom: 2px;
   pointer-events: auto;
@@ -216,7 +230,7 @@
 .gal-tool {
   appearance: none;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(16, 17, 23, 0.62);
+  background: rgba(16, 17, 23, 0.84);
   color: var(--gal-ink-dim);
   font: inherit;
   font-size: 12px;
@@ -224,8 +238,6 @@
   padding: 8px 11px;
   border-radius: 999px;
   letter-spacing: 0.02em;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
   cursor: pointer;
 }
@@ -253,10 +265,8 @@
   border-radius: var(--dialogue-radius);
   border: 1px solid var(--gal-line);
   background:
-    linear-gradient(180deg, rgba(24, 25, 33, 0.86), rgba(12, 13, 18, 0.92));
+    linear-gradient(180deg, rgba(24, 25, 33, 0.94), rgba(12, 13, 18, 0.97));
   box-shadow: var(--gal-shadow);
-  backdrop-filter: blur(14px) saturate(1.1);
-  -webkit-backdrop-filter: blur(14px) saturate(1.1);
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
@@ -349,17 +359,17 @@
 
 .gal-choices {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 7;
-  background: rgba(6, 7, 10, 0.42);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(6, 7, 10, 0.55);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: max(56px, calc(var(--sa-top) + 48px)) var(--ui-pad-right) 18vh var(--ui-pad-x);
+  padding: calc(var(--sa-top) + 52px) var(--ui-pad-right) 18vh var(--ui-pad-x);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -368,30 +378,27 @@
 .gal-choices.is-visible {
   opacity: 1;
   pointer-events: auto;
-  background: rgba(6, 7, 10, 0.42);
+  background: rgba(6, 7, 10, 0.55);
 }
 
 .gal-choices:not(.is-visible) {
   background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .gal-choice {
   appearance: none;
-  width: min(100%, 620px);
+  width: 100%;
+  max-width: 620px;
   padding: 14px 18px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(20, 21, 28, 0.86);
+  background: rgba(20, 21, 28, 0.94);
   color: var(--gal-ink);
   font: inherit;
   font-size: 15px;
   line-height: 1.5;
   text-align: left;
   cursor: pointer;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
   animation: gal-choice-in 0.28s cubic-bezier(0.22, 0.8, 0.3, 1) both;
   transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
@@ -439,13 +446,15 @@
 
 .gal-chapter-card {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 8;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   background: radial-gradient(circle at 50% 45%, rgba(10, 11, 16, 0.86), rgba(6, 7, 10, 0.97));
   opacity: 0;
   pointer-events: none;
@@ -464,7 +473,8 @@
 }
 
 .gal-chapter-title {
-  font-size: clamp(22px, 6vw, 34px);
+  font-size: 22px;
+  font-size: clamp(22px,  6vw,  34px);
   font-weight: 600;
   letter-spacing: 0.12em;
   color: #fff;
@@ -481,7 +491,7 @@
   max-width: 80vw;
   padding: 9px 16px;
   border-radius: 999px;
-  background: rgba(10, 11, 16, 0.9);
+  background: rgba(10, 11, 16, 0.95);
   border: 1px solid var(--gal-line);
   color: var(--gal-ink);
   font-size: 13px;
@@ -502,12 +512,13 @@
 
 .gal-overlay {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 20;
   display: none;
-  background: rgba(6, 7, 10, 0.66);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(6, 7, 10, 0.8);
 }
 
 .gal-overlay.is-open {
@@ -526,10 +537,10 @@
 
 .gal-panel {
   position: absolute;
-  top: max(12px, var(--sa-top));
-  right: max(12px, var(--sa-right));
-  bottom: max(12px, var(--sa-bottom));
-  left: max(12px, var(--sa-left));
+  top: calc(var(--sa-top) + 12px);
+  right: calc(var(--sa-right) + 12px);
+  bottom: calc(var(--sa-bottom) + 12px);
+  left: calc(var(--sa-left) + 12px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -554,7 +565,6 @@
 .gal-panel-head {
   display: flex;
   align-items: center;
-  gap: 12px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--gal-line);
   flex-wrap: wrap;
@@ -568,7 +578,6 @@
 
 .gal-panel-tabs {
   display: flex;
-  gap: 4px;
   margin-left: auto;
 }
 
@@ -610,13 +619,11 @@
   padding: 14px 16px calc(var(--sa-bottom) + 18px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 
 .gal-segmented {
   display: inline-flex;
   padding: 3px;
-  gap: 3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
   align-self: flex-start;
@@ -642,7 +649,7 @@
 .gal-slot-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  grid-gap: 10px;
 }
 
 .gal-slot {
@@ -657,7 +664,6 @@
   min-height: 96px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -721,7 +727,6 @@
 .gal-history {
   display: flex;
   flex-direction: column;
-  gap: 14px;
   max-height: 100%;
 }
 
@@ -753,14 +758,13 @@
 .gal-settings {
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
 .gal-setting {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 8px 12px;
+  grid-gap: 8px 12px;
   padding: 10px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -831,7 +835,6 @@
   border-top: 1px solid var(--gal-line);
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
 .gal-about-title {
@@ -847,9 +850,9 @@
 /* ---------------- 竖屏 ---------------- */
 
 .gal-root[data-orientation="portrait"] {
-  --char-height: 70%;
-  --char-max-w: 84vw;
-  --dialogue-font-size: clamp(15px, 4.1vw, 18px);
+  --char-height: 58;
+  --char-max-w: 90vw;
+  --dialogue-font-size: 16px;
   --dialogue-radius: 16px;
 }
 
@@ -860,7 +863,6 @@
 }
 
 .gal-root[data-orientation="portrait"] .gal-toolbar {
-  gap: 5px;
 }
 
 .gal-root[data-orientation="portrait"] .gal-tool {
@@ -869,7 +871,7 @@
 }
 
 .gal-root[data-orientation="portrait"] .gal-choices {
-  padding: max(64px, calc(var(--sa-top) + 52px)) var(--ui-pad-right) 30vh var(--ui-pad-x);
+  padding: calc(var(--sa-top) + 64px) var(--ui-pad-right) 30vh var(--ui-pad-x);
 }
 
 .gal-root[data-orientation="portrait"] .gal-slot-grid {
@@ -879,11 +881,9 @@
 /* ---------------- 平板 ---------------- */
 
 .gal-root[data-tier="tablet"] {
-  --char-height: 90%;
+  --char-height: 88;
   --char-max-w: 40vw;
   --dialogue-font-size: 19px;
-  --ui-pad-x: max(28px, calc(var(--sa-left) + 24px));
-  --ui-pad-right: max(28px, calc(var(--sa-right) + 24px));
 }
 
 .gal-root[data-tier="tablet"] .gal-dialogue {
@@ -905,13 +905,15 @@
 .gal-root[data-tier="tablet"] .gal-panel {
   left: 50%;
   right: auto;
-  width: min(920px, calc(100% - 48px));
+  width: 920px;
+  max-width: calc(100% - 48px);
   transform: translateX(-50%);
   animation: none;
 }
 
 .gal-root[data-tier="tablet"][data-orientation="portrait"] {
-  --char-height: 78%;
+  --char-height: 72;
+  --char-max-w: 72vw;
 }
 
 /* ---------------- 无障碍 / 低性能设备 ---------------- */
@@ -930,8 +932,6 @@
 .gal-root.is-lite .gal-choice,
 .gal-root.is-lite .gal-tool,
 .gal-root.is-lite .gal-panel {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .gal-root.is-lite .gal-bg,
@@ -944,7 +944,10 @@
 .gal-root.is-paused::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 15;
   background: rgba(0, 0, 0, 0.45);
   pointer-events: none;
@@ -954,7 +957,10 @@
 
 .gal-fatal {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 9999;
   padding: 24px;
   overflow: auto;
@@ -989,7 +995,10 @@
 
 .gal-title-layer {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 6;
   opacity: 0;
   pointer-events: none;
@@ -1003,7 +1012,10 @@
 
 .gal-title-bg {
   position: absolute;
-  inset: -3%;
+  top: -3%;
+  right: -3%;
+  bottom: -3%;
+  left: -3%;
   background-position: center;
   background-size: cover;
   animation: gal-kenburns 34s ease-in-out infinite alternate;
@@ -1022,7 +1034,10 @@
 /* 上下压暗 + 中间留出主视觉，保证任何背景上文字都读得清 */
 .gal-title-vignette {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background:
     radial-gradient(circle at 50% 42%, rgba(4, 5, 8, 0.06) 0%, rgba(4, 5, 8, 0.52) 68%, rgba(4, 5, 8, 0.9) 100%),
     linear-gradient(0deg, rgba(4, 5, 8, 0.86) 0%, rgba(4, 5, 8, 0) 44%);
@@ -1030,7 +1045,10 @@
 
 .gal-title-particles {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   overflow: hidden;
   pointer-events: none;
 }
@@ -1067,25 +1085,28 @@
 
 .gal-title-content {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: max(28px, calc(var(--sa-top) + 20px)) var(--ui-pad-right) max(18px, var(--sa-bottom)) var(--ui-pad-x);
-  gap: 4px;
+  padding: calc(var(--sa-top) + 24px) var(--ui-pad-right) calc(var(--sa-bottom) + 16px) var(--ui-pad-x);
 }
 
 .gal-title-logo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin-bottom: clamp(18px, 5vh, 46px);
+  margin-bottom: 18px;
+  margin-bottom: clamp(18px,  5vh,  46px);
 }
 
 .gal-title-jp {
-  font-size: clamp(11px, 2.6vw, 15px);
+  font-size: 11px;
+  font-size: clamp(11px,  2.6vw,  15px);
   letter-spacing: 0.44em;
   color: rgba(255, 255, 255, 0.72);
   text-indent: 0.44em;
@@ -1094,8 +1115,8 @@
 .gal-title-rule {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: min(64vw, 460px);
+  width: 64vw;
+  max-width: 460px;
   margin: 2px 0 4px;
 }
 
@@ -1119,7 +1140,8 @@
 
 .gal-title-main {
   margin: 0;
-  font-size: clamp(40px, 10vw, 88px);
+  font-size: 40px;
+  font-size: clamp(40px,  10vw,  88px);
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -1135,14 +1157,16 @@
 
 .gal-title-sub {
   margin-top: 18px;
-  font-size: clamp(10px, 2.4vw, 13px);
+  font-size: 10px;
+  font-size: clamp(10px,  2.4vw,  13px);
   letter-spacing: 0.34em;
   text-indent: 0.34em;
   color: rgba(255, 255, 255, 0.66);
 }
 
 .gal-title-logo-img {
-  max-width: min(78vw, 620px);
+  width: 78vw;
+  max-width: 620px;
   height: auto;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
 }
@@ -1152,7 +1176,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
 }
 
 .gal-title-item {
@@ -1162,7 +1185,8 @@
   background: transparent;
   color: rgba(255, 255, 255, 0.9);
   font: inherit;
-  font-size: clamp(14px, 3.4vw, 17px);
+  font-size: 14px;
+  font-size: clamp(14px,  3.4vw,  17px);
   letter-spacing: 0.34em;
   padding: 11px 26px;
   cursor: pointer;
@@ -1195,17 +1219,24 @@
 }
 
 .gal-title-item:hover,
-.gal-title-item:focus-visible,
 .gal-title-item.is-primary {
+  color: #fff;
+}
+
+.gal-title-item:focus-visible {
   color: #fff;
 }
 
 .gal-title-item:hover::before,
 .gal-title-item:hover::after,
-.gal-title-item:focus-visible::before,
-.gal-title-item:focus-visible::after,
 .gal-title-item.is-primary::before,
 .gal-title-item.is-primary::after {
+  width: 38px;
+  background: var(--gal-accent);
+}
+
+.gal-title-item:focus-visible::before,
+.gal-title-item:focus-visible::after {
   width: 38px;
   background: var(--gal-accent);
 }
@@ -1223,10 +1254,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(max(14px, var(--sa-bottom)) + 4px);
+  bottom: calc(var(--sa-bottom) + 16px);
   display: flex;
   justify-content: center;
-  gap: 8px;
   font-size: 10px;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.32);
@@ -1238,7 +1268,8 @@
 
 /* 竖屏：标题略小、菜单更宽松 */
 .gal-root[data-orientation="portrait"] .gal-title-main {
-  font-size: clamp(34px, 12vw, 60px);
+  font-size: 34px;
+  font-size: clamp(34px,  12vw,  60px);
 }
 
 .gal-root[data-orientation="portrait"] .gal-title-logo {
@@ -1251,7 +1282,8 @@
 
 /* 平板：主视觉更大更疏朗 */
 .gal-root[data-tier="tablet"] .gal-title-main {
-  font-size: clamp(56px, 7.4vw, 104px);
+  font-size: 56px;
+  font-size: clamp(56px,  7.4vw,  104px);
 }
 
 .gal-root[data-tier="tablet"] .gal-title-item {
@@ -1265,10 +1297,14 @@
 
 .gal-dialog-layer {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 30;
   display: grid;
-  place-items: center;
+  align-items: center;
+  justify-items: center;
   pointer-events: none;
 }
 
@@ -1278,13 +1314,15 @@
 
 .gal-dialog {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: grid;
-  place-items: center;
+  align-items: center;
+  justify-items: center;
   padding: 24px;
-  background: rgba(4, 5, 8, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(4, 5, 8, 0.74);
   opacity: 0;
   pointer-events: auto;
   transition: opacity 0.16s ease;
@@ -1295,7 +1333,8 @@
 }
 
 .gal-dialog-box {
-  width: min(360px, 100%);
+  width: 360px;
+  max-width: 100%;
   padding: 20px;
   border-radius: 16px;
   background: var(--gal-panel-solid);
@@ -1303,7 +1342,6 @@
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .gal-dialog-title {
@@ -1320,7 +1358,6 @@
 .gal-dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
   margin-top: 8px;
 }
 
@@ -1348,7 +1385,6 @@
 
 .gal-panel-actions {
   display: flex;
-  gap: 8px;
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--gal-line);
@@ -1380,11 +1416,70 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
   padding: 7px 9px 6px;
   border-radius: 12px;
 }
 
 .gal-root[data-orientation="portrait"] .gal-tool {
   padding: 6px 8px 5px;
+}
+
+
+/* =========================================================================
+   低版本 WebView 兼容层（Chrome 80 一档 / X5 内核）
+   - 不支持 flex gap：用相邻子项 margin 等价代替
+   - 不支持 backdrop-filter：上面已是高不透明底色，只有支持的浏览器才加毛玻璃
+   - 不支持 :focus-visible：已从合并选择器里拆出，旧内核只丢那一条
+   - 不支持 inset / min() / max() / clamp()：全文已换成 top/right/bottom/left、
+     calc()、固定字号 + 渐进覆盖写法
+   ========================================================================= */
+
+/* ---------------- UI 壳 ---------------- */
+
+.gal-ui > * + * { margin-top: 8px; }
+/* 工具栏：紧贴对话框上沿，左边留出平台胶囊的宽度 */
+.gal-toolbar > * + * { margin-left: 6px; }
+/* ---------------- 选项 ---------------- */
+
+.gal-choices > * + * { margin-top: 12px; }
+/* ---------------- 章节标题卡 ---------------- */
+
+.gal-chapter-card > * + * { margin-top: 10px; }
+.gal-panel-head > * { margin-right: 12px; }
+.gal-panel-head > *:last-child { margin-right: 0; }
+.gal-panel-tabs > * + * { margin-left: 4px; }
+.gal-panel-body > * + * { margin-top: 12px; }
+.gal-segmented > * + * { margin-left: 3px; }
+.gal-slot > * + * { margin-top: 4px; }
+/* 历史 */
+
+.gal-history > * + * { margin-top: 14px; }
+/* 设置 */
+
+.gal-settings > * + * { margin-top: 4px; }
+.gal-about > * + * { margin-top: 4px; }
+.gal-root[data-orientation="portrait"] .gal-toolbar > * + * { margin-left: 5px; }
+.gal-title-content > * + * { margin-top: 4px; }
+.gal-title-logo > * + * { margin-top: 8px; }
+.gal-title-rule > * + * { margin-left: 12px; }
+/* 竖排菜单：纯文字 + 左右短线 */
+.gal-title-menu > * + * { margin-top: 2px; }
+.gal-title-foot > * + * { margin-left: 8px; }
+.gal-dialog-box > * + * { margin-top: 10px; }
+.gal-dialog-actions > * + * { margin-left: 8px; }
+.gal-panel-actions > * + * { margin-left: 8px; }
+.gal-tool > * + * { margin-top: 4px; }
+
+@supports (backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px)) {
+  .gal-tool { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .gal-dialogue { -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); }
+  .gal-choices { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  .gal-choice { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .gal-overlay { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .gal-dialog { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .gal-root.is-lite .gal-dialogue,
+  .gal-root.is-lite .gal-choice,
+  .gal-root.is-lite .gal-tool,
+  .gal-root.is-lite .gal-panel,
+  .gal-root.is-lite .gal-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

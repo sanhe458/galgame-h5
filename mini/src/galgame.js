@@ -21,7 +21,7 @@ export { Stage } from './render/stage.js'
 export { TextBox, parseRich, expandVars } from './render/textbox.js'
 export { Game } from './core/engine.js'
 
-export const VERSION = '0.2.0'
+export const VERSION = '0.3.0'
 
 /** 读 JSON，失败给一条能看懂的错 */
 export async function loadJSON(url) {

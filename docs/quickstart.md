@@ -135,17 +135,19 @@ galgame-h5/
 │       ├── script/main.gal    剧本源码
 │       ├── script/main.json   编译产物（页面实际加载这个）
 │       └── assets/
-│           ├── res/img/bg/    背景 svg
-│           ├── res/img/char/  立绘 svg
-│           └── audio/bgm|sfx/ BGM 与音效 ogg
+│           ├── res/img/bg/    背景 webp（AI 生成的真实 galgame 背景）
+│           ├── res/img/char/  立绘 webp（2×2 表情表切分，透明底）
+│           └── audio/bgm|sfx|voice/  BGM / 音效 / 占位语音 mp3
 ├── tools/                     零依赖工具脚本
 │   ├── serve.mjs              本地静态服务器（可指定端口和目录，会打印局域网地址）
 │   ├── galc-mini.mjs          mini 剧本编译器 / 语法检查 CLI
-│   ├── make-demo-art.py       生成示例 SVG 背景与立绘（只需标准库）
+│   ├── make-demo-art.py       （可选）几何占位图生成器，示例已改用 AI 生成的真实素材
 │   ├── make-demo-audio.py     合成示例 BGM 与音效 mp3（需要 numpy + ffmpeg）
-│   └── sync-webgal-assets.sh  把 SVG/OGG 母版转成 WebGAL 要的 PNG/mp3
+│   ├── sync-webgal-assets.sh  把 mini/demos 的 webp/mp3 拷贝到 webgal/game
+│   ├── cutout-demo-art.py     把 AI 生成的棋盘格/绿幕差分图抠成透明 PNG
+│   └── demo-art-prompts.md    示例素材的生成提示词与后处理步骤
 ├── docs/                      文档
-├── tests/                     测试目录（`node --test tests/`，当前还没有用例）
+├── tests/                     单元测试（`node --test tests/*.test.mjs`，43 个用例）
 ├── package.json               脚本入口与 engines 声明
 ├── LICENSE
 └── .editorconfig
@@ -195,21 +197,15 @@ node tools/serve.mjs 5173 mini          # 端口 5173，服务 mini/ 目录
 
    或者用 `npm run build:check` / `npm run build:script`。语法错误会指到行号，`--check` 不写文件。
 
-2. **同步 WebGAL 素材**（改过 SVG/OGG 母版才需要）
+2. **同步 WebGAL 素材**（改过 mini 侧素材后跑一次）
 
    ```bash
    bash tools/sync-webgal-assets.sh
    ```
 
-   脚本会：背景 `scale=1600:900` 转 PNG、立绘 `scale=800:1200` 转透明 PNG、`bgm/*.mp3` 拷到 `bgm/`、`sfx/*.mp3` 拷到 `vocal/`、再生成 `background/title.png`。
+   脚本会：把 `mini/demos/demo/assets` 的 `bg/*.webp`、`char/*.webp`、`bgm/*.mp3`、`sfx/*.mp3` 原样拷到 `webgal/game/` 对应目录，并把占位语音拷成 `vocal/v1.mp3`。
 
-   > 脚本的源目录是 `mini/demos/demo/assets`，产物直接写回同一位置，不需要额外建软链：
-   >
-   > ```bash
-   > python3 tools/make-demo-art.py      # 只重画素材时才需要
-   > python3 tools/make-demo-audio.py    # 只重做音频时才需要（依赖 numpy、ffmpeg）
-   > bash tools/sync-webgal-assets.sh
-   > ```
+   > 素材母版在 `mini/demos/demo/assets`，WebGAL 只是一份拷贝，不需要额外建软链。只有想重做合成音频时才跑 `python3 tools/make-demo-audio.py`（依赖 numpy、ffmpeg）。
 
 3. **检查包体**
 
@@ -280,7 +276,7 @@ WebGAL 4.7.0 依赖 WebGL。出现在：无 GPU 的无头浏览器 / 自动化�
 **Q6：iOS 上没有声音 / 声音要延迟一下才出来**
 
 - iOS Safari 只允许在用户手势之后播音频，所以必须真的点过（「开始游戏」）。
-- iOS 不支持 ogg：素材请用 mp3。`tools/sync-webgal-assets.sh` 把 ogg 转 mp3 就是为了这个。
+- iOS 不支持 ogg：素材统一用 mp3（示例与 WebGAL 都是 mp3）。
 - 手机侧边静音开关打开时，网页音频会被静音（iOS 的已知行为），先关掉静音键。
 - 在创游 App 里跑时音频走宿主原生声道，不受浏览器自动播放策略影响，行为可能和 Safari 直开不一样。
 

@@ -16,7 +16,7 @@
  */
 
 const SDK_POLL_INTERVAL = 60
-const SDK_MAX_WAIT = 4000
+const SDK_MAX_WAIT = 1500
 
 /** 统一的 Result 包装，失败也只往下传，不抛异常打断剧情 */
 const fail = (code, message) => ({ ok: false, error: { code, message } })

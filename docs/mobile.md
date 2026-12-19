@@ -481,3 +481,75 @@ adb devices            # 确认设备已授权
 - [ ] 手机竖屏 / 手机横屏 / 平板横屏三种尺寸各真机走一遍，没有文字被挖孔切、没有按钮被手势条挡。
 - [ ] 存档写入失败时有 toast 提示，不会白屏；`TOO_LARGE`（分片超上限）有兜底。
 - [ ] 长按不弹系统菜单，手势在按钮 / 面板 / 输入框上不误触。
+
+---
+
+## 低版本 WebView 兼容（mini 路线）
+
+现象：在新版 Chrome 里正常，但在系统 WebView / X5 内核比较旧（Chrome 80 一档）的机型上，
+对话框看起来是「透明的」——文字浮在背景上，没有深色底板；或者按钮挤成一团。
+
+原因不在底色没写，而是旧内核不认这些写法：
+
+| 写法 | 最低 Chrome | 旧内核的表现 |
+|---|---|---|
+| `inset: 0` | 87 | 整条定位失效，元素塌掉 |
+| flex `gap` | 84 | 间距为 0，工具栏和按钮挤在一起 |
+| `backdrop-filter` | 76（带前缀 76，无前缀 76+） | 底色和模糊全丢（旧 X5 上最容易看到「透明对话框」） |
+| `:focus-visible` | 86 | 写在逗号选择器列表里时，**整条规则**被丢弃 |
+| `min() / max() / clamp()` | 79 | 声明整条失效 |
+| `?.` 和 `??`（JS） | 80 | 脚本直接语法错误、白屏 |
+
+### mini 已经改掉的写法
+
+- 全部 `inset` 展开成 `top/right/bottom/left`（17 处）
+- 全部 flex `gap` 改成相邻子项的 `margin`（24 处）；grid 用 `grid-gap`（兼容写法）
+- `backdrop-filter` 从基础样式里拿掉，统一放进
+  `@supports (backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))`
+  块里；同时把基础底色提高到近乎不透明：
+  - 对话框 `rgba(24,25,33,.94) → rgba(12,13,18,.97)`
+  - 选项 `rgba(20,21,28,.94)`、工具栏按钮 `.84`、面板遮罩 `.80`
+  所以**没有模糊时照样是一块清晰的深色底板**——模拟不支持 backdrop-filter 时的实际效果见 `docs/screenshots/mini-no-backdrop.png`
+- `min()/max()/clamp()`：字号写「固定 px + 下一行 clamp」渐进覆盖；
+  `width: min(…)` 改成 `width + max-width`；安全区派生的内边距（`--ui-pad-x / --ui-pad-right / --dialogue-bottom`）
+  改由 `mini/src/render/stage.js` 的 `measure()` 用 JS 算好写入 CSS 变量，CSS 只留固定默认值
+- `:focus-visible` 从合并选择器里拆成独立规则；`place-items` 改成 `align-items + justify-items`
+- 立绘尺寸：高度 `calc(var(--char-height) * 1vh)`，宽度 = 高度 × 图片真实宽高比
+  （`--char-ratio`，图片 `load` 后由 JS 写入）。绝对定位 + `left:50%` 的 shrink-to-fit 会把立绘在竖屏压成
+  215px 宽的小图、被对话框挡得只剩头顶，这个模型把竖屏也修好了（`--char-height: 58`）
+- `mini/src/sdk/builda.js` 的宿主探测等待从 4 s 缩到 1.5 s，本地无宿主时首屏不用干等
+
+### 兼容范围
+
+| 环境 | 能不能跑 | 说明 |
+|---|---|---|
+| Chrome / WebView ≥ 84 | 完整 | 有毛玻璃、flex gap |
+| Chrome / WebView 80–83 | 完整（无毛玻璃） | 对话框为不透明深色底，其它一致 |
+| Chrome / WebView 61–79 | 需转译 JS | `?.`、`??` 会让旧内核报语法错误；用 esbuild 一次性转译即可（见下） |
+| 内置 X5 / QQ 浏览器极速内核 | 按内核版本对照 | 同上三档 |
+| WebGAL 路线 | Chrome 90+ 建议 | React 18 + PixiJS + WebGL2，低版本设备请用 mini 路线 |
+
+如果目标机型低于 Chrome 80，在发布前加一步esbuild（只对 `mini/src` 做，不改源码）：
+
+```bash
+npx esbuild mini/src/galgame.js --bundle --format=esm --target=chrome61 --outfile=mini/legacy/galgame.js
+# 把 legacy/galgame.js 连同 index.html 一起发，src/ 可不带
+```
+
+### 怎么验证
+
+1. 在 DevTools 里把 `galgame.css` 的 `@supports … { … backdrop-filter … }` 整块删掉，刷新：
+   对话框应仍是一块清晰的深色底板（与截图里的观感一致）。
+2. 用 `CSS.supports` 逐条自查：
+
+   ```js
+   CSS.supports('inset', '0')      // 现代为 true；旧内核 false —— 我们的 CSS 已经不依赖它
+   CSS.supports('backdrop-filter', 'blur(1px)')
+   ```
+3. 手机上用「桌面版站点」关掉，或者直接在目标旧设备的内置浏览器里打开
+   `http://<电脑IP>:5173/`（mini 路线）。
+
+上线前清单追加两条：
+
+- [ ] 在目标最低版本的 WebView 上打开，对话框有深色底板、选项不挤在一起
+- [ ] 竖屏下立绘的脸和上身露在对话框上方（不是只剩头顶）

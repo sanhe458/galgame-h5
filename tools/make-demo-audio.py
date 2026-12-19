@@ -107,6 +107,19 @@ def build_step():
     return sig / max(1e-6, np.max(np.abs(sig))) * 0.8
 
 
+def build_voice():
+    """占位语音：两声上行的短音，用来验证 @voice / WebGAL 的 -v 通道。"""
+    a = np.zeros(int(SR * 0.6))
+    for i, (freq, start) in enumerate(((880.0, 0.0), (1174.7, 0.16))):
+        n = int(SR * 0.28)
+        t = np.arange(n) / SR
+        env = np.exp(-6 * t)
+        sig = (np.sin(2 * np.pi * freq * t) + 0.35 * np.sin(2 * np.pi * freq * 2 * t)) * env
+        s = int(SR * start)
+        a[s : s + n] += sig * 0.5
+    return a / max(1.0, float(np.max(np.abs(a))))
+
+
 def write_audio(samples, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pcm = np.clip(samples, -1, 1)
@@ -161,6 +174,7 @@ def main():
     write_audio(amber, os.path.join(OUT, "bgm", "amber.mp3"))
 
     write_audio(build_step(), os.path.join(OUT, "sfx", "step.mp3"))
+    write_audio(build_voice(), os.path.join(OUT, "voice", "yuki_01.mp3"))
 
 
 if __name__ == "__main__":

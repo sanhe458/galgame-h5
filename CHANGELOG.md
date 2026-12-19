@@ -2,6 +2,44 @@
 
 本项目遵循「大版本 . 功能 . 修复 . 微调」的四段编号，正式发布时省略末段为 0。
 
+## 0.3.0 — 2026-12-19
+
+示例素材升级为真实图，剧本覆盖全部效果，并补上低版本 WebView 兼容。
+
+### 素材（AI 生成，真实 galgame 风格）
+
+- 背景 4 张（校门 / 教室 / 天台 / 标题黄昏）+ 立绘 8 张（雪乃 4 表情、莲 4 表情），全部为 AI 生成的位图
+  （模型 `gpt-image-2.6-sunburst`，提示词与后处理见 `tools/demo-art-prompts.md`），转 webp 后
+  mini 1.6 MB、webgal/game 2.4 MB
+- `tools/cutout-demo-art.py`：棋盘格 / 绿幕差分图抠成透明 PNG（边界洪泛 + 去绿溢色）
+- 立绘改为 2×2 表情表一次生成再切格，保证同角色各表情一致
+- `tools/sync-webgal-assets.sh` 改为直接拷贝 webp/mp3（不再从 SVG/OGG 转码）
+- 新增占位语音 `audio/voice/yuki_01.mp3`（WebGAL 侧为 `vocal/v1.mp3`）
+
+### 剧本（全效果）
+
+- **mini `main.gal`**：重写为全效果测试剧本，覆盖全部 28 种 DSL 指令与 `{w}/{p}/{v}` 内联标记，
+  含 2 个选择支（第二个带条件选项 `[if trust >= 2]`）、`@call/@return` 子程序、三结局
+- **WebGAL `start.txt` / `chapter2.txt`**：补上 `intro`、`unlockBgm/unlockCg`、冲击波转场、
+  `enter-from-left/right`、`pixiPerform:rain`、`setAnimation:shake`、语音 `-vv1.mp3`、条件分支、三结局
+- 自动通关验证：113 步走完好结局，`chapter/bg/char/sfx/voice/hide/shake/flash/track/save/ui` 全部触发，无 JS 报错
+
+### 低版本 WebView 兼容（mini）
+
+- 全部 `inset` 展开为四方向；flex `gap` 改为相邻子项 margin；grid 用 `grid-gap`
+- `backdrop-filter` 收入 `@supports`，基础底色提到 0.94/0.97——旧内核也能看到清晰的对话框底板
+- `min()/max()/clamp()` 改为固定值 + 渐进覆盖；安全区派生 padding 由 `stage.js` 计算写入
+- `:focus-visible` 拆出合并选择器；`place-items` 改 `align-items + justify-items`
+- **立绘尺寸模型**：高度 `--char-height × 1vh`、宽度 = 高度 × 图片真实比例（图片加载后写入 `--char-ratio`），
+  修掉竖屏下绝对定位 shrink-to-fit 把立绘压成 215px 小图的问题；竖屏 `--char-height: 58`
+- 宿主探测等待 4 s → 1.5 s
+- 文档：`docs/mobile.md` 新增「低版本 WebView 兼容」一节（含兼容范围与 esbuild 转译示例）
+
+### 其它
+
+- README 效果段换为真实素材截图（桌面 4 张 + 手机竖屏 3 张 + WebGAL 标题页）
+- 文档与素材相关的 svg/ogg 描述同步为 webp/mp3
+
 ## 0.2.1 — 2026-12-12
 
 子代理复核文档时发现的真实缺陷，一并修掉。

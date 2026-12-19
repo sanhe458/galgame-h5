@@ -1,6 +1,6 @@
 {
   "name": "galgame-h5",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "面向手机与平板的 Galgame / 视觉小说 H5 方案：WebGAL 运行时 + 创游 Builda SDK 接入（云存档 / 生命周期 / 资源），另附零依赖轻量引擎",
   "type": "module",
   "license": "MIT",

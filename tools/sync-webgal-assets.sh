@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# 把 demos/demo 的示例素材转换成 WebGAL 需要的格式：
-#   - 背景 1600×900 PNG
-#   - 立绘 800×1200 透明 PNG
-#   - 音频 ogg → mp3（iOS Safari 不支持 ogg）
+# 把 mini/demos/demo 的示例素材同步到 WebGAL 游戏目录。
 #
-# 源文件是 tools/make-demo-art.py / make-demo-audio.py 生成的 SVG 与 MP3，
-# 这样仓库里只需要放矢量源，位图产物可以随时重新生成。
+# 示例素材统一是 webp（图片）+ mp3（音频，iOS 不支持 ogg），两边共用一份母版，
+# 所以这里只做拷贝，不再转码。改了 mini 侧的素材后重跑一次即可。
 #
 #   bash tools/sync-webgal-assets.sh
 
@@ -14,38 +11,22 @@ cd "$(dirname "$0")/.."
 
 SRC=mini/demos/demo/assets
 DST=webgal/game
-mkdir -p "$DST/background" "$DST/figure" "$DST/bgm" "$DST/vocal" "$DST/scene"
-
-need_ffmpeg() {
-  command -v ffmpeg >/dev/null 2>&1 || {
-    echo "需要 ffmpeg" >&2
-    exit 1
-  }
-}
-need_ffmpeg
+mkdir -p "$DST/background" "$DST/figure" "$DST/bgm" "$DST/vocal"
 
 echo "· 背景"
-for f in "$SRC"/res/img/bg/*.svg; do
-  name=$(basename "$f" .svg)
-  ffmpeg -hide_banner -loglevel error -y -i "$f" -vf "scale=1600:900" "$DST/background/$name.png"
-  echo "  $name.png"
-done
+cp "$SRC"/res/img/bg/*.webp "$DST/background/"
+ls "$DST/background" | sed 's/^/  /'
 
 echo "· 立绘"
-for f in "$SRC"/res/img/char/*.svg; do
-  name=$(basename "$f" .svg)
-  ffmpeg -hide_banner -loglevel error -y -i "$f" -vf "scale=800:1200" -pix_fmt rgba "$DST/figure/$name.png"
-  echo "  $name.png"
-done
+cp "$SRC"/res/img/char/*.webp "$DST/figure/"
+ls "$DST/figure" | sed 's/^/  /'
 
-echo "· 音频（源已经是 mp3，直接拷过去）"
+echo "· 音频"
 cp "$SRC"/audio/bgm/*.mp3 "$DST/bgm/"
-for f in "$SRC"/audio/bgm/*.mp3; do echo "  $(basename "$f")"; done
 cp "$SRC"/audio/sfx/*.mp3 "$DST/vocal/"
-for f in "$SRC"/audio/sfx/*.mp3; do echo "  $(basename "$f")"; done
+# WebGAL 用 `-v<文件名>` 挂语音，示例里把占位语音命名为 v1.mp3
+cp "$SRC"/audio/voice/yuki_01.mp3 "$DST/vocal/v1.mp3"
+ls "$DST/bgm" "$DST/vocal" | sed 's/^/  /'
 
-echo "· 标题图"
-ffmpeg -hide_banner -loglevel error -y -i "$SRC/res/img/bg/rooftop.svg" -vf "scale=1920:1080" "$DST/background/title.png"
-echo "  title.png"
-
+echo
 du -sh "$DST"

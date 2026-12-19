@@ -1,40 +1,72 @@
+changeBg:rooftop.webp -next;
+unlockCg:rooftop.webp -name=天台 · 黄昏 -series=main;
+changeFigure:yuki-smile.webp -left -enter=enter-from-left -next;
+changeFigure:ren-surprised.webp -right -enter=enter-from-right -next;
 
-changeBg:rooftop.png -next;
-changeFigure:yuki-normal.png -left -next;
 天台的风比想象中大。铁栏杆被晒了一整天，还留着温度。;
+莲:哦？你们也上来了。;
+changeFigure:ren-smile.webp -right -next;
+莲:正好，烟火大会在试放，这里看得最清楚。;
 
-changeFigure:yuki-smile.png -left -next;
-雪乃:你看，那边是河，再远一点是我家。;
-雪乃:我妈妈说，琥珀就是把时间封起来的东西。;
-雪乃:所以夏天要是能封起来就好了。……你不觉得吗？;
+if:trust>=2:high_trust;
+jumpLabel:low_trust;
 
+label:high_trust;
+changeFigure:yuki-blush.webp -left -next;
+雪乃:诶……被你看出来了。;
+莲:雪乃，你刚才不是有话想说吗？;
+jumpLabel:after_if;
+
+label:low_trust;
+莲:你们俩，气氛有点怪啊。;
+
+label:after_if;
+pixiInit;
+pixiPerform:rain;
+setAnimation:shake -target=bg-main -next;
+远处传来一声闷响，是烟火大会在试放。;
 playEffect:step.mp3;
-雪乃:啊、刚才那是什么声音……;
+雪乃:刚才的烟火，你看到了吗？ -vv1.mp3;
+雪乃:我用眼睛都拍下来了。;
 
-changeFigure:yuki-blush.png -center -next;
-雪乃:别、别笑我。;
+choose:要说出真心话吗？:confession|下次再来吧:ending_check;
 
-if:trust>=3:ending_good;
-jumpLabel:ending_normal;
+label:confession;
+changeFigure:yuki-blush.webp -left -next;
+雪乃:我也是。;
+雪乃:那……明年夏天，我们再来一次吧。说好了哦。;
+setVar:trust=trust+1;
+
+label:ending_check;
+if:trust>=2:ending_good;
+if:trust>=1:ending_normal;
+jumpLabel:ending_friend;
 
 label:ending_good;
 bgm:amber.mp3 -volume=70 -enter=2000;
-changeFigure:yuki-blush.png -center -next;
+changeFigure:none -left -next;
+changeFigure:yuki-blush.webp -center -next;
 雪乃:{player_name}。;
-雪乃:明年夏天，我们再来一次吧。说好了哦。;
-那一天的风，真的像被琥珀封住了一样。;
-我没有回答，只是点了点头。;
-changeFigure:none -center -next;
-bgm:none;
+雪乃:明年夏天，我们再来一次吧。;
+那一刻的风，像被琥珀封住了一样。;
 jumpLabel:fin;
 
 label:ending_normal;
-changeFigure:yuki-normal.png -center -next;
-雪乃:天要黑了，回去吧。;
+changeFigure:none -left -next;
+changeFigure:yuki-smile.webp -center -next;
+雪乃:天快黑了，回去吧。;
 我们一前一后走下楼梯，谁都没再说话。;
-蝉声一直响到楼下。;
-changeFigure:none -center -next;
-bgm:none;
+jumpLabel:fin;
+
+label:ending_friend;
+changeFigure:none -left -next;
+changeFigure:none -right -next;
+changeFigure:ren-smile.webp -center -next;
+莲:下次记得带上我啊。;
+雪乃:嗯，说好了。;
+jumpLabel:fin;
 
 label:fin;
+changeFigure:none -center -next;
+bgm:none;
 end;

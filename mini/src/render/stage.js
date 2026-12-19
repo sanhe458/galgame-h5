@@ -12,6 +12,17 @@ import { POSITION_X, POSITION_X_PORTRAIT } from '../core/assets.js'
 
 const BREAKPOINT_TABLET = 600
 
+/** 把立绘的宽高比写进 --char-ratio：不同作者的立绘比例不一样，宽度要跟着高度走 */
+function syncCharRatio(node, img) {
+  const apply = () => {
+    if (img.naturalWidth && img.naturalHeight) {
+      node.style.setProperty('--char-ratio', (img.naturalWidth / img.naturalHeight).toFixed(4))
+    }
+  }
+  if (img.complete && img.naturalWidth) apply()
+  else img.addEventListener('load', apply, { once: true })
+}
+
 /** 快捷栏图标：16×16、描边风格，跟主题色走 currentColor */
 const ICONS = {
   auto: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 3.2 12 8l-6.5 4.8V3.2Z" fill="currentColor"/></svg>',
@@ -129,6 +140,16 @@ export class Stage {
       '--capsule-avoid',
       this.capsule.width > 0 ? `${Math.round(this.capsule.width + this.capsule.right + 12)}px` : '0px',
     )
+
+    // 这些派生值在旧内核（Chrome 80 一档）里没法用 CSS 的 max() 算，统一在 JS 里算好写进去。
+    // CSS 里对应的默认值是固定 px，没有 JS 覆盖时也成立。
+    const tablet = this.tier === 'tablet'
+    const uiPadX = Math.max(tablet ? 28 : 16, this.safeArea.left + (tablet ? 24 : 14))
+    const uiPadR = Math.max(tablet ? 28 : 16, this.safeArea.right + (tablet ? 24 : 14))
+    const dialogueBottom = Math.max(14, this.safeArea.bottom) + 6
+    style.setProperty('--ui-pad-x', `${Math.round(uiPadX)}px`)
+    style.setProperty('--ui-pad-right', `${Math.round(uiPadR)}px`)
+    style.setProperty('--dialogue-bottom', `${Math.round(dialogueBottom)}px`)
 
     this.root.dataset.orientation = this.orientation
     this.root.dataset.tier = this.tier
@@ -294,6 +315,7 @@ export class Stage {
       })
       img.decoding = 'async'
       node.append(img)
+      syncCharRatio(node, img)
       node.style.setProperty('--char-scale', String(scale))
       this.charLayer.append(node)
       existing = { node, img, expr, pos, url }
@@ -417,6 +439,7 @@ export class Stage {
       node.style.setProperty('--char-scale', String(item.scale || def.scale || 1))
       const img = el('img', { class: 'gal-char-img is-active', src: url, alt: def.name || item.id })
       img.decoding = 'async'
+      syncCharRatio(node, img)
       node.append(img)
       this.charLayer.append(node)
       this.characters.set(item.id, { node, img, expr: item.expr, pos: item.pos, url })

@@ -11,7 +11,7 @@
 | `webgal/assets/*`、`webgal/icons/*`、`webgal/manifest.json`、`webgal/webgal-engine.json`、`webgal/webgal-serviceworker.js` | **MPL-2.0** | WebGAL 4.7.0 官方发行包的构建产物，未做实质修改 |
 | `webgal/index.html` | **MPL-2.0**（已修改） | 注入了创游 SDK 与启动引导 |
 | `webgal/assets/index-*.css` | **MPL-2.0**（已修改） | 三个 `@font-face` 的 `src` 从自带 ttf 改成系统字体 `local()` |
-| `webgal/game/**` | 本项目原创内容（MIT） | 示例剧本与程序生成的素材 |
+| `webgal/game/**` | 本项目原创内容（MIT） | 示例剧本与 AI 生成的素材 |
 
 WebGAL 的许可证原文在 [webgal/LICENSE](../webgal/LICENSE)，来源：<https://github.com/OpenWebGAL/WebGAL>（tag `4.7.0`）。
 
@@ -50,6 +50,6 @@ WebGAL 的许可证原文在 [webgal/LICENSE](../webgal/LICENSE)，来源：<htt
 
 ## 6. 示例素材
 
-`webgal/game/background|figure|bgm|vocal` 与 `mini/demos/demo/assets` 里的图与音频，全部由 `tools/make-demo-art.py`、`tools/make-demo-audio.py` 用几何图形与正弦波**程序生成**，不含任何第三方素材，可自由替换、可商用。
+`webgal/game/background|figure|bgm|vocal` 与 `mini/demos/demo/assets` 里的图片是 AI 生成的（提示词与后处理见 `tools/demo-art-prompts.md`），音频（BGM/音效/占位语音）由 `tools/make-demo-audio.py` 用正弦波合成。仓库内不含第三方受版权保护的素材，可自由替换。
 
 换成自己的素材时注意：立绘/背景的版权、BGM 的授权范围（很多免费素材只允许非商用）、以及字体（本项目已把 WebGAL 自带字体从分发中移除，改用系统字体，就是为了避开中文字体的授权问题）。

@@ -1,136 +1,205 @@
 # ============================================================
-#  琥珀之夏 —— galgame-h5 示例剧本
-#  演示：章节卡 / 背景转场 / 立绘表情 / 分支 / 变量 / 输入名字
-#        / 音效 / 震屏 / 闪白 / 内联停顿 / 已读快进
-#  语法见 docs/scripting.md
+#  琥珀之夏 —— mini DSL 全效果测试剧本
+#  每条效果前用注释标出对应指令，逐条可核对
+#  角色简写只认 ASCII id（yuki: / ren:），中文名来自 game.json
 # ============================================================
 
 @label start
 
+# ── 章节卡（@chapter 标题）
 @chapter 序章 · 蝉鸣之前
-@bgm bgm/summer.mp3
-
-# ---------- 场景一：校门 ----------
+# ── 背景音乐（@bgm 资源 音量）
+@bgm bgm/summer.mp3 0.6
+# ── 背景淡入（@bg 资源 fade 时长）
 @bg school_gate fade 0.6
 
 夏天的尾巴黏在皮肤上，蝉声像一层薄薄的网。
 转学手续办完的那天，我在校门口站了很久。
 
+# ── 立绘入场淡入（@char 角色 表情 站位 fade 时长）
 @char yuki normal center fade 0.4
 yuki: 啊，找到了。{w=260}你就是今天转来的那位吧？
+# ── 原地切换表情（@char 只换表情）
+@char yuki smile center
 yuki: 我叫雪乃，{w=160}三年级。{p}……名字，可以告诉我吗？
 
+# ── 平台原生输入框（@input 变量 占位文字 最大长度）
 @input player_name 请输入你的名字 8
 
+# ── 变量插值（{v=变量}）
 yuki: {v=player_name}，{w=200}嗯，很好听的名字。
 yuki: 我们同班哦。{w=180}我带你去教室吧。
 
-@sfx sfx/step.mp3
+# ── 音效（@sfx 资源 音量）
+@sfx sfx/step.mp3 0.8
+# ── 语音（@voice 资源）；@voicestop 提前打断
+@voice voice/yuki_01.mp3
+# ── 立绘退场（@hide 角色 转场 时长）
 @hide yuki fade 0.3
-@bg classroom fade 0.5
+@voicestop
 
-# ---------- 场景二：教室 ----------
+# ── 章节卡
+@chapter 第一章 · 光柱里的粉笔灰
+# ── 背景滑动转场（@bg slide 0.5）
+@bg classroom slide 0.5
+
+# ── 立绘从右侧滑入（@char 转场 slideright）
+@char yuki smile right slideright 0.4
 教室里只有风扇在转，粉笔灰浮在斜射进来的光柱里。
-雪乃把窗户推开一条缝。
-
-@char yuki smile center fade 0.35
+# ── 站位切换（left/center/right/farleft/farright）
+@char yuki normal center
 yuki: 这里夏天很热，但是傍晚会起风。
 yuki: 天台上能看到整个镇子。{p}你要不要……放学后一起去看看？
 
+# ── 选择支：条件选项 [if 条件] + 选项赋值 {set 表达式}
 @choice 要一起上天台吗？
 - 「好啊，一起去。」 -> roof_together {set trust = trust + 2}
+- 「你平时都一个人去？」 -> ask_alone {set trust = trust + 1}
 - 「我想先整理一下东西。」 -> stay_classroom
-- 「你平时都一个人去？」 -> ask_alone
 
-# ---------- 分支 A：留在教室 ----------
+# ── 分支：留在教室（@label 标签）
 @label stay_classroom
-@char yuki normal center fade 0.3
+@char yuki sad center fade 0.3
 yuki: 也是呢，第一天总是很忙。
 yuki: 那我先回去啦。{w=220}……明天见。
-
 @hide yuki fade 0.4
+# ── 屏幕提示（@toast 文本）
+@toast 时间来到放学后
 太阳落下去的时候，教室只剩下我一个。
 桌子抽屉里留着一张便签，上面写着「天台的钥匙在门卫室」。
-@set trust = trust + 1
+# ── 无条件跳转（@jump 标签）
+@jump roof_enter
 
-@jump roof_alone
-
-# ---------- 分支 B：问她是不是一个人 ----------
+# ── 分支：问她是不是一个人
 @label ask_alone
 @char yuki sad center fade 0.3
 yuki: 嗯。{w=300}那里很安静，没有人会来打扰。
 yuki: 一个人看夕阳，其实也挺好的。
 我看着她垂下去的眼睛，忽然觉得那句话里藏着什么。
-@set trust = trust + 1
-@jump roof_together
+# ── 自增赋值（@set 变量 += 值）
+@set trust += 1
+@jump roof_enter
 
-# ---------- 场景三：天台 ----------
+# ── 分支：一起去（选项 1 直接跳到这里）
 @label roof_together
-@bg rooftop fade 0.7
-@char yuki smile left fade 0.4
+@set trust += 1
+@jump roof_enter
+
+# ── 第二章：天台
+@label roof_enter
+# ── 清空全部立绘（@clear）
+@clear
+@chapter 第二章 · 天台
+# ── 背景推近转场（@bg zoom 0.7）
+@bg rooftop zoom 0.7
+# ── 立绘左侧淡入 + 缩放（x1.05）
+@char yuki smile left fade 0.4 x1.05
+# ── 立绘右侧滑入 + 惊讶表情
+@char ren surprised right slideright 0.4
 天台的风比想象中大。铁栏杆被晒了一整天，还留着温度。
-雪乃把头发别到耳后，靠在栏杆上看远处。
+ren: 哦？{w=200}你们也上来了。
+@char ren smile right
+ren: 正好，烟火大会在试放，这里看得最清楚。
 
-yuki: 你看，{w=200}那边的河，{w=150}再远一点是我家。
-yuki: 我妈妈说，{w=180}琥珀就是把时间封起来的东西。
-yuki: 所以夏天要是能封起来就好了。{p}……你不觉得吗？
-
-@waitclick
-
-@shake 1 0.3
-远处传来一声闷响，是烟火大会在试放。
-
-@flash #ffe6a8 0.4
-@char yuki blush center fade 0.3
-yuki: 啊、吓了一跳……{w=200}喂，别笑我。
-
-@jump ending_check
-
-@label roof_alone
-@bg rooftop fade 0.7
-我一个人上了天台。
-风把校服吹得鼓起来，远处有人在放试放的烟火。
-没有人在身边，蝉声忽然变得很响。
-@char yuki smile right fade 0.5
-yuki: 果然还是来了啊。
-yuki: 我就说，你一定会想看这个的。
-@set trust = trust + 2
-
-# ---------- 结局 ----------
-@label ending_check
-
-@if trust >= 3
-@jump ending_good
+# ── 条件分支（@if / @elif / @else / @endif）
+@if trust >= 2
+@char yuki blush left
+yuki: 诶……{w=250}被你看出来了。
+ren: 雪乃，你刚才不是有话想说吗？
+@elif trust == 1
+ren: 你们俩，气氛有点怪啊。
 @else
+ren: 你俩该不会今天才认识吧？
+@endif
+
+# ── 子程序调用（@call 标签 → @return 返回）
+@call fireworks
+
+@char yuki normal left
+yuki: 刚才的烟火，{w=180}你看到了吗？
+# ── 显式台词写法（@say 角色 文本）
+@say yuki 我用眼睛都拍下来了。
+
+# ── 隐藏 UI 看画面（@hideui / @showui）；@waitclick 等一次点击
+@hideui
+@char yuki blush center zoom 0.6 x1.12
+@waitclick
+@showui
+
+# ── 等待（@wait 秒）
+@wait 0.3
+
+# ── 条件选项：只有 trust 够高才出现
+@choice 要说出真心话吗？
+- 「其实，我很喜欢这里的风。」 -> confession [if trust >= 2] {set trust = trust + 1}
+- 「下次再来吧。」 -> ending_check
+- 「什么都不说。」 -> ending_check
+
+@label confession
+@char yuki blush center fade 0.3
+yuki: 我也是。
+yuki: 那……{w=200}明年夏天，我们再来一次吧。{p}说好了哦。
+# ── 埋点（@track 事件名，属性 key=value）
+@track ending.confession trust=3
+@jump ending_good
+
+# ── 结局判定
+@label ending_check
+@if trust >= 2
+@jump ending_good
+@elif trust == 1
 @jump ending_normal
+@else
+@jump ending_friend
 @endif
 
 @label ending_good
-@bgm bgm/amber.mp3
-@char yuki blush center fade 0.5
+# ── 切换 BGM
+@bgm bgm/amber.mp3 0.7
+@char yuki blush center fade 0.4
+@char ren smile right fade 0.4
 yuki: {v=player_name}。
-yuki: 明年夏天，{w=200}我们再来一次吧。{p}说好了哦。
-
-@track ending.good trust=trust
-
-那一天的风，真的像被琥珀封住了一样。
-我没有回答，只是点了点头。
-
+yuki: 明年夏天，{w=200}我们再来一次吧。
+那一刻的风，像被琥珀封住了一样。
+@track ending.good trust=3
 @jump fin
 
 @label ending_normal
-@char yuki normal center fade 0.5
-yuki: 天要黑了，{w=200}回去吧。
+@char yuki smile center fade 0.3
+@char ren normal right fade 0.3
+yuki: 天快黑了，{w=200}回去吧。
 我们一前一后走下楼梯，谁都没再说话。
-蝉声一直响到楼下。
-
-@track ending.normal trust=trust
-
+@track ending.normal trust=1
 @jump fin
 
+@label ending_friend
+@char ren smile center fade 0.3
+ren: 下次记得带上我啊。
+@char yuki smile left fade 0.3
+yuki: 嗯，{w=160}说好了。
+@track ending.friend trust=0
+@jump fin
+
+# ── 子程序：烟火（由 @call 进入，@return 返回）
+@label fireworks
+# ── 震屏（@shake 强度 时长）
+@shake 2 0.35
+远处传来一声闷响，是烟火大会在试放。
+# ── 闪白（@flash 颜色 时长）
+@flash #ffe6a8 0.4
+@char ren surprised right
+# ── 返回调用处（@return）
+@return
+
+# ── 收尾
 @label fin
+# ── 自动存档（@autosave）
+@autosave
+# ── 隐藏全部立绘（@hide * 转场 时长）
 @hide * fade 0.8
+# ── 停止 BGM（@bgmstop）
 @bgmstop
 @wait 0.4
-未完待续。
+未完待续。{p}感谢游玩。
+# ── 结束（@end）
 @end

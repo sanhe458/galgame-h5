@@ -17,14 +17,27 @@
 
 ## 效果
 
-**WebGAL 路线**（`webgal/`）—— 官方模板的标题页，右侧平台控制栏是引擎自带的：
+示例《琥珀之夏》用的是 AI 生成的真实 galgame 素材（背景 / 立绘差分，见 `tools/demo-art-prompts.md`），
+截图均为本地实际运行截取。
+
+**WebGAL 路线**（`webgal/`）—— 官方模板标题页，右侧控制栏由引擎自带：
 
 ![WebGAL 标题页](docs/screenshots/webgal-title.png)
 
-**轻量路线**（`mini/`）—— 标题页与对白：
+**轻量路线**（`mini/`）—— 标题页 / 对白 / 选择支 / 双立绘天台：
 
-| 标题页 | 对白 |
+| 标题页 | 校门对白 |
 |---|---|
+| ![mini 标题页](docs/screenshots/mini-title.png) | ![mini 校门对白](docs/screenshots/mini-dialogue.png) |
+| ![mini 选择支](docs/screenshots/mini-choice.png) | ![mini 天台](docs/screenshots/mini-rooftop.png) |
+
+手机竖屏（430×932）：
+
+| 标题页 | 对白 | 选择支 |
+|---|---|---|
+| ![手机标题](docs/screenshots/mini-mobile-title.png) | ![手机对白](docs/screenshots/mini-mobile-dialogue.png) | ![手机选择](docs/screenshots/mini-mobile-choice.png) |
+
+---|---|
 | ![mini 标题页](docs/screenshots/mini-title.png) | ![mini 对白](docs/screenshots/mini-dialogue.png) |
 
 截图来自本地示例《琥珀之夏》，素材是 `tools/make-demo-*.py` 程序生成的占位图。
@@ -103,6 +116,7 @@ galgame-h5/
 - **横竖屏**：WebGAL 是 16:9 横屏引擎（`manifest.json` 里 `orientation: landscape`），mini 是响应式通吃。手机上优先引导横屏。
 - **音频**：iOS Safari 不支持 ogg，素材统一 mp3（`tools/sync-webgal-assets.sh` 会自动转）。
 - **字体**：WebGAL 官方包带 37 MB 中文字体，本项目已改成系统字体并删掉字体文件，需要原版观感时按 [docs/mobile.md](docs/mobile.md) 加回。
+- **低版本 WebView**：mini 已去掉对 `inset`、flex `gap`、`backdrop-filter` 的依赖（Chrome 80 一档 / X5 内核也能看到完整的对话框底板）；WebGAL 路线需要较新的内核（WebGL2）。详见 [docs/mobile.md](docs/mobile.md)。
 
 细节： [docs/mobile.md](docs/mobile.md)
 
