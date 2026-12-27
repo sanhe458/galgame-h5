@@ -11,7 +11,7 @@
 | 剧本 | WebGAL 脚本（可用 WebGAL Terre 可视化编辑器） | 精简 DSL（`.gal`） |
 | 体积 | ≈4.0 MB（引擎 2.0 MB + 示例内容 1.9 MB，已剔掉 37 MB 中文字体） | ≈420 KB 全量，含素材 |
 | 适合 | 想直接拿到成熟 galgame 体验、需要复杂演出 | 包体敏感、要深度定制 UI、或只做短篇 |
-| 许可 | MPL-2.0（原样保留） | MITNC-1.0 |
+| 许可 | MPL-2.0（原样保留） | MIT |
 
 两条路线都已经接好创游 SDK，见 [docs/builda-sdk.md](docs/builda-sdk.md)。
 
@@ -74,7 +74,7 @@ galgame-h5/
 │   ├── builda-cloud.js     IndexedDB ↔ privateKV 云存档桥
 │   ├── assets/             引擎构建产物（CSS 里的中文字体已改为系统字体）
 │   └── game/               游戏内容：scene/ background/ figure/ bgm/ vocal/ config.txt
-├── mini/                   轻量引擎（MITNC-1.0）
+├── mini/                   轻量引擎（MIT）
 │   ├── src/                core/ render/ audio/ sdk/ input/ styles/
 │   ├── demos/demo/         示例作品（game.json + script/main.gal + assets）
 │   └── index.html
@@ -86,7 +86,7 @@ galgame-h5/
 │   └── sync-webgal-assets.sh  把示例素材转成 WebGAL 要的 PNG + mp3
 ├── docs/                   文档（见下方索引）
 ├── tests/                  Node 单元测试
-└── LICENSE                 MITNC-1.0（另有 webgal/LICENSE 为 MPL-2.0）
+└── LICENSE                 MIT（另有 webgal/LICENSE 为 MPL-2.0）
 ```
 
 ---
@@ -156,13 +156,13 @@ galgame-h5/
 | [mobile.md](docs/mobile.md) | 安全区、手势、性能、字体、真机调试、上线检查清单 |
 | [mini-engine.md](docs/mini-engine.md) | 轻量引擎的 DSL、JS API、配置、存档格式 |
 | [publishing.md](docs/publishing.md) | 打包、草稿、提审、常见驳回原因 |
-| [licensing.md](docs/licensing.md) | 双许可分区：哪些是 MITNC-1.0，哪些是 MPL-2.0，怎么二次分发 |
+| [licensing.md](docs/licensing.md) | 双许可分区：哪些是 MIT，哪些是 MPL-2.0，怎么二次分发 |
 
 ---
 
 ## 许可证
 
-- 本项目自有代码（`mini/`、`tools/`、`docs/`、`webgal/builda-*.js`）: **MITNC-1.0**（MIT + No Claude），见 [LICENSE](LICENSE)
+- 本项目自有代码（`mini/`、`tools/`、`docs/`、`webgal/builda-*.js`）: **MIT**，见 [LICENSE](LICENSE)
 - `webgal/` 下的 WebGAL 运行时: **MPL-2.0**，见 [webgal/LICENSE](webgal/LICENSE)，来源 https://github.com/OpenWebGAL/WebGAL
 
 两者可以一起分发：MPL-2.0 是文件级 copyleft，只约束被修改过的 WebGAL 文件（本项目改了 `webgal/index.html` 并替换了 CSS 里的字体声明，这两处仍按 MPL-2.0 提供，源码即本仓库）。细则见 [docs/licensing.md](docs/licensing.md)。
